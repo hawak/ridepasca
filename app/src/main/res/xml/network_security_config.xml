@@ -4,5 +4,7 @@
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">192.168.3.1</domain>
+        <!-- Voge DVR (AIT dash cam) on its own Wi-Fi: Config.cgi and clip downloads. -->
+        <domain includeSubdomains="false">192.72.1.1</domain>
     </domain-config>
 </network-security-config>

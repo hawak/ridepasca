@@ -10,10 +10,8 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.SystemClock
 import android.view.Surface
-import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.InetAddress
-import java.net.URL
 import javax.net.SocketFactory
 
 /**
@@ -125,8 +123,14 @@ object DvrLive {
                     val net = findNetwork(ctx, host)
                     lastNet = net
                     if (camSet != want) {
-                        setCamera(net, host, want)
-                        camSet = want
+                        try {
+                            setCamera(net, host, want)
+                            camSet = want
+                        } catch (e: Exception) {
+                            // Front is the DVR's default: the live view can still start without the command.
+                            log("[CAM] camera command failed: ${e.javaClass.simpleName} ${e.message ?: ""}")
+                            if (want == Cam.REAR) throw e
+                        }
                     }
                     val c = RtspH264Client("rtsp://$host:554/liveRTSP/v1", net?.socketFactory ?: SocketFactory.getDefault()) { log(it) }
                     client = c
@@ -184,16 +188,27 @@ object DvrLive {
         return true
     }
 
-    /** Which camera the DVR's live view shows (the only "set" we send; tested 16 Dec, recording unaffected). */
+    /**
+     * Which camera the DVR's live view shows (the only "set" we send; tested 16 Dec, recording unaffected).
+     * A plain HTTP/1.0 GET over a socket of the DVR's network: no cleartext policy in the way, any host.
+     */
     private fun setCamera(net: Network?, host: String, which: Cam) {
-        val url = URL("http://$host/cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=${which.value}")
-        val conn = (if (net != null) net.openConnection(url) else url.openConnection()) as HttpURLConnection
-        conn.connectTimeout = 4000; conn.readTimeout = 4000
+        val path = "/cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=${which.value}"
+        val sock = (net?.socketFactory ?: SocketFactory.getDefault()).createSocket()
         try {
-            val body = conn.inputStream.bufferedReader().readText().trim().replace('\n', ' ')
-            log("[CAM] DVR live view → ${which.value}: ${conn.responseCode} $body")
+            sock.connect(java.net.InetSocketAddress(host, 80), 4000)
+            sock.soTimeout = 4000
+            sock.getOutputStream().apply {
+                write("GET $path HTTP/1.0\r\nHost: $host\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
+                flush()
+            }
+            val reply = sock.getInputStream().readBytes().toString(Charsets.ISO_8859_1)
+            val status = reply.substringBefore("\r\n")
+            val body = reply.substringAfter("\r\n\r\n", "").trim().replace('\n', ' ')
+            log("[CAM] DVR live view → ${which.value}: $status | $body")
+            if (!status.contains(" 200")) throw java.io.IOException("DVR answered $status")
         } finally {
-            conn.disconnect()
+            try { sock.close() } catch (_: Exception) {}
         }
     }
 }
