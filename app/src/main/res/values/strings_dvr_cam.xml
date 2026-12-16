@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dvr_cam_button_off">Bike camera (DVR) on the dash: off [test]</string>
+    <string name="dvr_cam_button_front">Bike camera on the dash: FRONT [test]</string>
+    <string name="dvr_cam_button_rear">Bike camera on the dash: REAR [test]</string>
+    <string name="dvr_cam_title">Bike camera (DVR) on the dash</string>
+    <string name="dvr_cam_front">Front camera</string>
+    <string name="dvr_cam_rear">Rear camera</string>
+    <string name="dvr_cam_off">Off (back to Android Auto)</string>
+    <string name="dvr_cam_host">DVR address: %1$s</string>
+    <string name="dvr_cam_needs_aa">The camera shows on the dash only while Android Auto is on it. Connect first.</string>
+    <string name="dvr_cam_host_title">DVR address</string>
+    <string name="dvr_cam_host_message">The Voge DVR is 192.72.1.1 (the phone must be on the DVR\'s Wi-Fi). For tests at home, the IP of the PC running fake_voge_dvr.py.</string>
+    <string name="dvr_cam_host_reset">Voge DVR</string>
+</resources>

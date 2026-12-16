@@ -843,6 +843,14 @@
                     android:layout_marginTop="10dp"
                     android:visibility="gone"
                     android:text="@string/simulator_button_off" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_dvr_cam"
+                    style="@style/Widget.OpenCfMoto.Segment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/dvr_cam_button_off" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

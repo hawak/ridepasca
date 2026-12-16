@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dvr_cam_button_off">Telecamera moto (DVR) sul cruscotto: spenta [prova]</string>
+    <string name="dvr_cam_button_front">Telecamera sul cruscotto: ANTERIORE [prova]</string>
+    <string name="dvr_cam_button_rear">Telecamera sul cruscotto: POSTERIORE [prova]</string>
+    <string name="dvr_cam_title">Telecamera della moto (DVR) sul cruscotto</string>
+    <string name="dvr_cam_front">Telecamera anteriore</string>
+    <string name="dvr_cam_rear">Telecamera posteriore</string>
+    <string name="dvr_cam_off">Spegni (torna ad Android Auto)</string>
+    <string name="dvr_cam_host">Indirizzo DVR: %1$s</string>
+    <string name="dvr_cam_needs_aa">La telecamera compare sul cruscotto solo mentre c\'è Android Auto. Prima premi Collega.</string>
+    <string name="dvr_cam_host_title">Indirizzo del DVR</string>
+    <string name="dvr_cam_host_message">Il DVR Voge è 192.72.1.1 (il telefono deve essere sul Wi-Fi del DVR). Per le prove a casa: l\'IP del PC su cui gira fake_voge_dvr.py.</string>
+    <string name="dvr_cam_host_reset">DVR Voge</string>
+</resources>

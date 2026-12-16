@@ -143,6 +143,129 @@ class AaCompositor(private val log: (String) -> Unit) {
     /** [aaWindow] as of the last live tick (8 Hz): read every frame without touching the prefs. */
     @Volatile private var windowCached = false
 
+    // 3.0-voge-cam · camera layer: a second video input (the DVR's live view, decoded by [DvrLive] into
+    // [camSurface]) drawn on the dash INSTEAD of Android Auto, aspect-fit on black. Like the live layer,
+    // Android Auto keeps decoding behind it, so switching back is instant.
+    private var camTexId = 0
+    private var camTexture: SurfaceTexture? = null
+    private var camSurface: Surface? = null
+    @Volatile private var camOn = false
+    @Volatile private var camHas = false
+    private val camMatrix = FloatArray(16)
+    @Volatile private var camW = 0
+    @Volatile private var camH = 0
+    private var camLastDrawMs = 0L
+    private var camPending = false
+
+    /**
+     * Show the camera layer and return the Surface its decoder renders into ([w]x[h] = the stream's
+     * size, for the aspect fit). Blocks until the GL thread made it. Null if GL isn't up.
+     */
+    fun openCameraLayer(w: Int, h: Int): Surface? {
+        var out: Surface? = null
+        val latch = java.util.concurrent.CountDownLatch(1)
+        handler.post {
+            try {
+                if (camTexId == 0) {
+                    val ids = IntArray(1); GLES20.glGenTextures(1, ids, 0); camTexId = ids[0]
+                    GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, camTexId)
+                    GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+                    GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+                    GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+                    GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+                }
+                releaseCameraSurface()
+                camW = w; camH = h
+                val st = SurfaceTexture(camTexId)
+                st.setDefaultBufferSize(w, h)
+                st.setOnFrameAvailableListener({ handler.post { onCamFrame() } }, handler)
+                camTexture = st
+                camSurface = Surface(st)
+                Matrix.setIdentityM(camMatrix, 0)
+                camHas = false
+                camOn = true
+                log("[CAM] camera layer on (${w}x$h) — Android Auto keeps running behind it")
+                if (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE) drawFrame()
+                out = camSurface
+            } catch (e: Exception) {
+                log("[CAM] camera layer failed: $e")
+            } finally {
+                latch.countDown()
+            }
+        }
+        latch.await(2, java.util.concurrent.TimeUnit.SECONDS)
+        return out
+    }
+
+    /** Back to Android Auto (or the dashboard). Blocks until the Surface is released. */
+    fun closeCameraLayer() {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        handler.post {
+            try {
+                val was = camOn
+                camOn = false; camHas = false
+                releaseCameraSurface()
+                if (was) {
+                    log("[CAM] camera layer off — back to Android Auto")
+                    liveForce = true
+                    if (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE) drawFrame()
+                }
+            } finally {
+                latch.countDown()
+            }
+        }
+        try { latch.await(2, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Exception) {}
+    }
+
+    /** The stream changed size (e.g. front ↔ rear): refit. */
+    fun setCameraSize(w: Int, h: Int) {
+        handler.post {
+            camW = w; camH = h
+            try { camTexture?.setDefaultBufferSize(w, h) } catch (_: Exception) {}
+        }
+    }
+
+    private fun releaseCameraSurface() {
+        try { camSurface?.release() } catch (_: Exception) {}
+        try { camTexture?.release() } catch (_: Exception) {}
+        camSurface = null; camTexture = null
+    }
+
+    private fun onCamFrame() {
+        val st = camTexture ?: return
+        try { st.updateTexImage(); st.getTransformMatrix(camMatrix) } catch (_: Exception) { return }
+        if (!camOn) return
+        camHas = true
+        val idle = android.os.SystemClock.uptimeMillis() - camLastDrawMs
+        if (idle >= frameInterval()) drawFrame() else camPending = true
+    }
+
+    /** The camera frame (or black while it connects), aspect-fit into ([rx],[ry],[rw],[rh]) of the current target. */
+    private fun drawCamera(rx: Int, ry: Int, rw: Int, rh: Int) {
+        camLastDrawMs = android.os.SystemClock.uptimeMillis()
+        camPending = false
+        if (!camHas || camTexId == 0 || camW <= 0 || camH <= 0 || rw <= 0 || rh <= 0) return
+        val srcAspect = camW.toFloat() / camH
+        val boxAspect = rw.toFloat() / rh
+        val dw: Int; val dh: Int
+        if (srcAspect < boxAspect) { dh = rh; dw = Math.round(rh * srcAspect) } else { dw = rw; dh = Math.round(rw / srcAspect) }
+        GLES20.glViewport(rx + (rw - dw) / 2, ry + (rh - dh) / 2, dw, dh)
+        GLES20.glUseProgram(program)
+        quad.position(0)
+        GLES20.glVertexAttribPointer(aPosition, 2, GLES20.GL_FLOAT, false, 16, quad)
+        GLES20.glEnableVertexAttribArray(aPosition)
+        quad.position(2)
+        GLES20.glVertexAttribPointer(aTexCoord, 2, GLES20.GL_FLOAT, false, 16, quad)
+        GLES20.glEnableVertexAttribArray(aTexCoord)
+        GLES20.glUniformMatrix4fv(uTexMatrix, 1, false, camMatrix, 0)
+        GLES20.glUniform2f(uCrop, 1f, 1f)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, camTexId)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisableVertexAttribArray(aPosition)
+        GLES20.glDisableVertexAttribArray(aTexCoord)
+    }
+
     /** Turn the live layer on ([build] runs on the GL thread each tick) or off (null: back to Android Auto). */
     fun setLiveLayer(build: ((Int, Int) -> Bitmap?)?, sig: (() -> Any?)? = null, window: (() -> Boolean)? = null) {
         handler.post {
@@ -454,6 +577,7 @@ class AaCompositor(private val log: (String) -> Unit) {
      */
     fun mapCanvasToSource(cx: Int, cy: Int): Pair<Int, Int>? {
         if (vpW == 0 || vpH == 0 || srcW == 0 || srcH == 0) return null
+        if (camOn) return null
         if (liveBuild != null && cardUntil <= android.os.SystemClock.uptimeMillis()) {
             // Custom dashboard on the dash: only a touch inside the Android Auto window goes to Android Auto.
             if (!windowOn() || canvasW <= 0 || canvasH <= 0) return null
@@ -607,6 +731,7 @@ class AaCompositor(private val log: (String) -> Unit) {
             return
         }
         hasContent = true
+        if (camOn) return   // camera layer on the dash: Android Auto keeps decoding behind it
         // Custom dashboard on the dash: the frame stays latched (decoder keeps flowing) but isn't drawn,
         // unless the dashboard has an Android Auto window (then it is drawn at the usual frame cap).
         if (liveBuild != null && cardUntil <= android.os.SystemClock.uptimeMillis() && !windowOn()) return
@@ -626,9 +751,9 @@ class AaCompositor(private val log: (String) -> Unit) {
      */
     private val keepAlive = object : Runnable {
         override fun run() {
-            if (hasContent && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) {
+            if ((hasContent || camOn) && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) {
                 val idleMs = android.os.SystemClock.uptimeMillis() - lastDrawMs
-                if (pendingFrame && idleMs >= frameInterval()) {
+                if ((pendingFrame || (camOn && camPending)) && idleMs >= frameInterval()) {
                     // Flush the last coalesced live frame so motion doesn't stall at the cap.
                     drawFrame()
                 } else if (idleMs >= IDLE_REDRAW_MS) {
@@ -663,6 +788,21 @@ class AaCompositor(private val log: (String) -> Unit) {
         // Black background (the letterbox bars).
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+
+        // 3.0-voge-cam · camera layer: replaces Android Auto / the dashboard on the dash and in the preview.
+        if (camOn && cardUntil <= android.os.SystemClock.uptimeMillis()) {
+            if (target === windowSurface) {
+                drawCamera(0, 0, canvasW, canvasH)
+            } else {
+                val r = if (canvasW > 0 && canvasH > 0) AaWindowLayout.fit(AaWindowLayout.Box(0, 0, previewW, previewH), canvasW, canvasH)
+                    else AaWindowLayout.Box(0, 0, previewW, previewH)
+                previewMirror = true
+                drawCamera(r.x, previewH - r.y - r.h, r.w, r.h)
+            }
+            EGLExt.eglPresentationTimeANDROID(eglDisplay, target, System.nanoTime())
+            EGL14.eglSwapBuffers(eglDisplay, target)
+            return
+        }
 
         // Welcome / goodbye card: replaces the AA frame on the bike output while it lasts.
         if (target === windowSurface && (cardUntil > android.os.SystemClock.uptimeMillis() || liveBuild != null)) {
@@ -742,6 +882,7 @@ class AaCompositor(private val log: (String) -> Unit) {
      */
     fun previewHit(vx: Float, vy: Float, viewW: Int, viewH: Int): MirrorHit? {
         if (!previewMirror || canvasW <= 0 || canvasH <= 0 || viewW <= 0 || viewH <= 0) return null
+        if (camOn) return MirrorHit(false, -1, -1)
         // A welcome / goodbye card is showing on the dash: touches do nothing (not Android Auto behind it).
         if (cardUntil > android.os.SystemClock.uptimeMillis()) return MirrorHit(false, -1, -1)
         val r = AaWindowLayout.fit(AaWindowLayout.Box(0, 0, viewW, viewH), canvasW, canvasH)
@@ -807,6 +948,8 @@ class AaCompositor(private val log: (String) -> Unit) {
         handler.post {
             try { inputSurface?.release() } catch (_: Exception) {}
             try { if (::surfaceTexture.isInitialized) surfaceTexture.release() } catch (_: Exception) {}
+            camOn = false
+            releaseCameraSurface()
             if (eglDisplay != EGL14.EGL_NO_DISPLAY) {
                 EGL14.eglMakeCurrent(eglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
                 if (windowSurface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(eglDisplay, windowSurface)

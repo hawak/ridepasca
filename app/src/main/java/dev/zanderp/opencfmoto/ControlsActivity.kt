@@ -179,6 +179,7 @@ class ControlsActivity : AppCompatActivity() {
 
         setupDashboard()
         setupSimulatorButton()
+        setupDvrCamButton()
         setupSpeedVolume()
         // From the Home dashboard card: open the style picker straight away.
         if (intent.getBooleanExtra(EXTRA_OPEN_STYLE_PICKER, false)) {
@@ -336,6 +337,66 @@ class ControlsActivity : AppCompatActivity() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
         }
+    }
+
+    override fun onDestroy() {
+        DvrLive.onChange = null
+        super.onDestroy()
+    }
+
+    /** 3.0-voge-cam: the Voge DVR's live view on the dash ([DvrLive]). */
+    private fun setupDvrCamButton() {
+        val btn = findViewById<MaterialButton>(R.id.btn_dvr_cam)
+        fun refresh() {
+            btn.text = when (DvrLive.cam) {
+                DvrLive.Cam.FRONT -> getString(R.string.dvr_cam_button_front)
+                DvrLive.Cam.REAR -> getString(R.string.dvr_cam_button_rear)
+                null -> getString(R.string.dvr_cam_button_off)
+            }
+        }
+        refresh()
+        DvrLive.onChange = { btn.post { refresh() } }
+        btn.setOnClickListener {
+            val items = arrayOf(
+                getString(R.string.dvr_cam_front), getString(R.string.dvr_cam_rear),
+                getString(R.string.dvr_cam_off), getString(R.string.dvr_cam_host, DvrLive.host(this)),
+            )
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dvr_cam_title)
+                .setItems(items) { _, which ->
+                    when (which) {
+                        0, 1 -> if (!DvrLive.show(this, if (which == 0) DvrLive.Cam.FRONT else DvrLive.Cam.REAR))
+                            Toast.makeText(this, R.string.dvr_cam_needs_aa, Toast.LENGTH_LONG).show()
+                        2 -> DvrLive.stop()
+                        3 -> askDvrHost()
+                    }
+                    refresh()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun askDvrHost() {
+        val input = EditText(this).apply {
+            hint = DvrLive.DEFAULT_HOST
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            setText(DvrLive.host(this@ControlsActivity))
+        }
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val box = android.widget.FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dvr_cam_host_title)
+            .setMessage(R.string.dvr_cam_host_message)
+            .setView(box)
+            .setPositiveButton(R.string.simulator_use) { _, _ ->
+                val text = input.text.toString().trim()
+                if (!SimulatorTarget.isValidIp(text)) Toast.makeText(this, R.string.simulator_bad_ip, Toast.LENGTH_SHORT).show()
+                else { DvrLive.setHost(this, text); LogBus.log("[CAM] DVR address → $text") }
+            }
+            .setNeutralButton(R.string.dvr_cam_host_reset) { _, _ -> DvrLive.setHost(this, null); LogBus.log("[CAM] DVR address → ${DvrLive.DEFAULT_HOST}") }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun setupSpeedVolume() {

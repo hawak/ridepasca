@@ -392,6 +392,15 @@ class VideoPipeline(
     /** v2.4: show a card on the dash instead of Android Auto for [ms] (null build = nothing). */
     fun showCard(ms: Long, build: (Int, Int) -> android.graphics.Bitmap?) { aaCompositor?.showCard(ms, build) }
 
+    /** 3.0-voge-cam: show the DVR camera instead of Android Auto; returns its decoder's Surface (AA mode only). */
+    fun openCameraLayer(w: Int, h: Int): Surface? = aaCompositor?.openCameraLayer(w, h)
+
+    /** 3.0-voge-cam: back to Android Auto / the dashboard. */
+    fun closeCameraLayer() { aaCompositor?.closeCameraLayer() }
+
+    /** 3.0-voge-cam: the camera stream changed size. */
+    fun setCameraSize(w: Int, h: Int) { aaCompositor?.setCameraSize(w, h) }
+
     /** v2.4: custom dashboard instead of Android Auto until switched off with null. */
     fun setLiveLayer(build: ((Int, Int) -> android.graphics.Bitmap?)?, sig: (() -> Any?)? = null, window: (() -> Boolean)? = null) {
         aaCompositor?.setLiveLayer(build, sig, window)
