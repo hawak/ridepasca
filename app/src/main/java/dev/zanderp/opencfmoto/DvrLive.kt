@@ -81,6 +81,7 @@ object DvrLive {
     /** Back to Android Auto. */
     @Synchronized
     fun stop() {
+        pendingSwitch?.let { main.removeCallbacks(it) }; pendingSwitch = null
         if (cam == null) return
         cam = null
         log("[CAM] off — back to Android Auto")
@@ -90,14 +91,6 @@ object DvrLive {
 
     fun toggle(ctx: Context): Boolean = if (cam != null) { stop(); true } else show(ctx, Cam.FRONT)
 
-    /** One key for everything (remote / Key Mapper): off → front → rear → off. */
-    fun cycle(ctx: Context) {
-        when (cam) {
-            null -> show(ctx, Cam.FRONT)
-            Cam.FRONT -> show(ctx, Cam.REAR)
-            Cam.REAR -> stop()
-        }
-    }
 
     /** The label in the corner of the dash: which camera, and whether it is still connecting. */
     private fun setLabel(ctx: Context, pipe: VideoPipeline, which: Cam) {
@@ -105,10 +98,24 @@ object DvrLive {
         pipe.setCameraLabel(name, ctx.getString(R.string.dvr_cam_label_connecting, name))
     }
 
-    /** Front ↔ rear while on. */
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    @Volatile private var pendingSwitch: Runnable? = null
+    /** A switch waits this long: the first tap of a ×2 gesture (e.g. Backward ×2 = camera off) must not reconnect. */
+    private const val SWITCH_DELAY_MS = 350L
+
+    /** Front ↔ rear while on, after [SWITCH_DELAY_MS] (cancelled by [stop]; a second tap in between cancels it). */
     fun switchCamera(ctx: Context) {
-        val c = cam ?: return
-        show(ctx, if (c == Cam.FRONT) Cam.REAR else Cam.FRONT)
+        if (cam == null) return
+        val app = ctx.applicationContext
+        val prev = pendingSwitch
+        if (prev != null) { main.removeCallbacks(prev); pendingSwitch = null; return }
+        val r = Runnable {
+            pendingSwitch = null
+            val c = cam ?: return@Runnable
+            show(app, if (c == Cam.FRONT) Cam.REAR else Cam.FRONT)
+        }
+        pendingSwitch = r
+        main.postDelayed(r, SWITCH_DELAY_MS)
     }
 
     private fun loop(ctx: Context) {

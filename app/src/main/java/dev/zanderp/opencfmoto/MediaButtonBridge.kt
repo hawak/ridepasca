@@ -831,7 +831,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
             ButtonAction.NAV_1 -> navigate(0)
             ButtonAction.NAV_2 -> navigate(1)
             ButtonAction.NAV_3 -> navigate(2)
-            ButtonAction.DVR_CAMERA -> DvrLive.cycle(context)
+            ButtonAction.DVR_CAMERA -> DvrLive.toggle(context)
         }
     }
 

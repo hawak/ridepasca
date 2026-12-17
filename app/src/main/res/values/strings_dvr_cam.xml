@@ -15,5 +15,5 @@
     <string name="dvr_cam_label_front">FRONT</string>
     <string name="dvr_cam_label_rear">REAR</string>
     <string name="dvr_cam_label_connecting">%1$s · connecting…</string>
-    <string name="dvr_cam_keys_hint">Remote or keyboard: forward / back = front ↔ rear, OK / Back / Home = back to Android Auto. To switch the camera on from the remote, give a gesture the action "Bike camera (DVR)" in Button mapping.</string>
+    <string name="dvr_cam_keys_hint">Remote or keyboard: forward / back = front ↔ rear, OK / Back / Home = back to Android Auto. To switch the camera on from the remote, give a gesture the action \"Bike camera (DVR): on / off\" in Button mapping.</string>
 </resources>
