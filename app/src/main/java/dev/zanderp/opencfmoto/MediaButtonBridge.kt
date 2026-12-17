@@ -815,6 +815,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
     }
 
     private fun perform(action: ButtonAction) {
+        if (DvrPlayback.active && dvrClipKey(action)) return
         if (DvrLive.cam != null && dvrCameraKey(action)) return
         when (action) {
             ButtonAction.NONE -> {}
@@ -839,6 +840,14 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
      * 3.0-voge-cam: while the DVR camera covers the dash, Android Auto is hidden behind it, so its keys
      * would act blind. Directions switch front ↔ rear; OK / Back / Home go back to Android Auto.
      */
+    private fun dvrClipKey(action: ButtonAction): Boolean = when (action) {
+        ButtonAction.SELECT -> { DvrPlayback.togglePause(); true }
+        ButtonAction.KNOB_FORWARD, ButtonAction.DPAD_RIGHT, ButtonAction.DPAD_DOWN -> { DvrPlayback.seek(DvrPlayback.SEEK_MS); true }
+        ButtonAction.KNOB_BACK, ButtonAction.DPAD_LEFT, ButtonAction.DPAD_UP -> { DvrPlayback.seek(-DvrPlayback.SEEK_MS); true }
+        ButtonAction.BACK, ButtonAction.HOME, ButtonAction.DVR_CAMERA -> { log("[CLIPS] key → stop"); DvrPlayback.stop(); true }
+        else -> false
+    }
+
     private fun dvrCameraKey(action: ButtonAction): Boolean = when (action) {
         ButtonAction.KNOB_FORWARD, ButtonAction.KNOB_BACK, ButtonAction.DPAD_UP, ButtonAction.DPAD_DOWN,
         ButtonAction.DPAD_LEFT, ButtonAction.DPAD_RIGHT -> { log("[CAM] key → switch camera"); DvrLive.switchCamera(context); true }

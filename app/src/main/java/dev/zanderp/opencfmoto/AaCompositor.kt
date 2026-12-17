@@ -165,10 +165,10 @@ class AaCompositor(private val log: (String) -> Unit) {
     private var camLabelBmpH = 0
     private var camLabelForH = 0
 
-    /** Corner label: [ready] once frames flow, [connecting] before. A new camera starts on black. */
-    fun setCameraLabel(ready: String?, connecting: String?) {
+    /** Corner label: [ready] once frames flow, [connecting] before. A new camera ([newPicture]) starts on black. */
+    fun setCameraLabel(ready: String?, connecting: String?, newPicture: Boolean = true) {
         handler.post {
-            if (ready != camLabelReady) camHas = false
+            if (newPicture && ready != camLabelReady) camHas = false
             camLabelReady = ready; camLabelConnecting = connecting
             if (camOn && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) drawFrame()
         }

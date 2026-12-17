@@ -16,4 +16,26 @@
     <string name="dvr_cam_label_rear">REAR</string>
     <string name="dvr_cam_label_connecting">%1$s · connecting…</string>
     <string name="dvr_cam_keys_hint">Remote or keyboard: forward / back = front ↔ rear, OK / Back / Home = back to Android Auto. To switch the camera on from the remote, give a gesture the action \"Bike camera (DVR): on / off\" in Button mapping.</string>
+    <string name="dvr_clips_title">Bike camera: recorded clips</string>
+    <string name="dvr_cam_clips">Recorded clips…</string>
+    <string name="dvr_clips_normal">Normal</string>
+    <string name="dvr_clips_event">Events</string>
+    <string name="dvr_clips_refresh">Refresh</string>
+    <string name="dvr_clips_loading">Reading the list from the DVR…</string>
+    <string name="dvr_clips_count">%1$d clip(s) on the DVR (%2$s). Tap one to watch it on the dash.</string>
+    <string name="dvr_clips_unreachable">DVR not reachable (%1$s): is the phone on the dash cam\'s Wi-Fi?\n%2$s</string>
+    <string name="dvr_clips_downloading">Copying %1$s: %2$.1f of %3$.1f MB (%4$.2f MB/s, %5$s left)</string>
+    <string name="dvr_clips_on_phone">on the phone: %1$s</string>
+    <string name="dvr_clips_get_front">Front: copy and watch on the dash (~%1$d min)</string>
+    <string name="dvr_clips_play_front">▶ Front on the dash</string>
+    <string name="dvr_clips_get_rear">Rear: copy and watch on the dash</string>
+    <string name="dvr_clips_play_rear">▶ Rear on the dash</string>
+    <string name="dvr_clips_delete">Delete the copies on the phone</string>
+    <string name="dvr_clips_busy">Another clip is being copied: wait or cancel it.</string>
+    <string name="dvr_clips_download_failed">Copy failed: %1$s</string>
+    <string name="dvr_clips_playing">On the dash. Remote: OK = pause, forward / back = ±10 s, Back = stop.</string>
+    <string name="dvr_clips_saved_no_dash">Copied to the phone. It plays on the dash while Android Auto is on it.</string>
+    <string name="dvr_clips_moving">Recorded clips only with the bike stopped.</string>
+    <string name="dvr_clips_bad_file">The copy on the phone is missing.</string>
+    <string name="dvr_clip_label_loading">%1$s · loading…</string>
 </resources>

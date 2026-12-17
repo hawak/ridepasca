@@ -66,6 +66,7 @@ object DvrLive {
             return false
         }
         val app = ctx.applicationContext
+        if (DvrPlayback.active) DvrPlayback.stopAndWait()   // one user of the camera layer at a time
         val was = cam
         cam = which
         onChange?.invoke()
@@ -87,6 +88,12 @@ object DvrLive {
         log("[CAM] off — back to Android Auto")
         client?.close()
         onChange?.invoke()
+    }
+
+    /** Off, and wait (≤3 s) until the camera layer is free (before a recorded clip takes it). */
+    fun stopAndWait() {
+        stop()
+        try { worker?.join(3_000) } catch (_: InterruptedException) {}
     }
 
     fun toggle(ctx: Context): Boolean = if (cam != null) { stop(); true } else show(ctx, Cam.FRONT)
@@ -183,7 +190,7 @@ object DvrLive {
     }
 
     /** The Wi-Fi network the DVR is on (same subnet as [host]); null → the default network. */
-    private fun findNetwork(ctx: Context, host: String): Network? {
+    internal fun findNetwork(ctx: Context, host: String): Network? {
         val target = try { InetAddress.getByName(host) as? Inet4Address } catch (_: Exception) { null } ?: return null
         val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return null
         @Suppress("DEPRECATION")

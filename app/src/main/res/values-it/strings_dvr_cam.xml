@@ -16,4 +16,26 @@
     <string name="dvr_cam_label_rear">POSTERIORE</string>
     <string name="dvr_cam_label_connecting">%1$s · collegamento…</string>
     <string name="dvr_cam_keys_hint">Telecomandino o tastiera: avanti / indietro = anteriore ↔ posteriore, OK / Indietro / Home = torna Android Auto. Per accendere la telecamera dal telecomandino, in Mappatura pulsanti dai a un gesto l\'azione \"Bike camera (DVR): on / off\".</string>
+    <string name="dvr_clips_title">Telecamera moto: filmati registrati</string>
+    <string name="dvr_cam_clips">Filmati registrati…</string>
+    <string name="dvr_clips_normal">Normali</string>
+    <string name="dvr_clips_event">Eventi</string>
+    <string name="dvr_clips_refresh">Aggiorna</string>
+    <string name="dvr_clips_loading">Leggo l\'elenco dal DVR…</string>
+    <string name="dvr_clips_count">%1$d filmati sul DVR (%2$s). Toccane uno per vederlo sul cruscotto.</string>
+    <string name="dvr_clips_unreachable">DVR non raggiungibile (%1$s): il telefono è collegato al Wi-Fi della dashcam?\n%2$s</string>
+    <string name="dvr_clips_downloading">Copio %1$s: %2$.1f di %3$.1f MB (%4$.2f MB/s, mancano %5$s)</string>
+    <string name="dvr_clips_on_phone">sul telefono: %1$s</string>
+    <string name="dvr_clips_get_front">Anteriore: copia e guarda sul cruscotto (~%1$d min)</string>
+    <string name="dvr_clips_play_front">▶ Anteriore sul cruscotto</string>
+    <string name="dvr_clips_get_rear">Posteriore: copia e guarda sul cruscotto</string>
+    <string name="dvr_clips_play_rear">▶ Posteriore sul cruscotto</string>
+    <string name="dvr_clips_delete">Elimina le copie sul telefono</string>
+    <string name="dvr_clips_busy">Sto già copiando un altro filmato: aspetta o annulla.</string>
+    <string name="dvr_clips_download_failed">Copia non riuscita: %1$s</string>
+    <string name="dvr_clips_playing">Sul cruscotto. Telecomandino: OK = pausa, avanti / indietro = ±10 s, Indietro = esci.</string>
+    <string name="dvr_clips_saved_no_dash">Copiato sul telefono. Si vede sul cruscotto quando c\'è Android Auto.</string>
+    <string name="dvr_clips_moving">I filmati registrati si guardano solo a moto ferma.</string>
+    <string name="dvr_clips_bad_file">La copia sul telefono non c\'è più.</string>
+    <string name="dvr_clip_label_loading">%1$s · caricamento…</string>
 </resources>

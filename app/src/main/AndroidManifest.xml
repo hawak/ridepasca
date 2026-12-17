@@ -229,6 +229,9 @@
             android:name=".ButtonMappingActivity"
             android:exported="false" />
         <activity
+            android:name=".DvrClipsActivity"
+            android:exported="false" />
+        <activity
             android:name=".HudViewActivity"
             android:exported="false"
             android:launchMode="singleTop"

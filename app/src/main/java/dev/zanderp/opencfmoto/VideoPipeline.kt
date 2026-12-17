@@ -399,7 +399,7 @@ class VideoPipeline(
     fun closeCameraLayer() { aaCompositor?.closeCameraLayer() }
 
     /** 3.0-voge-cam: the corner label ([ready] once frames flow, [connecting] before). */
-    fun setCameraLabel(ready: String?, connecting: String?) { aaCompositor?.setCameraLabel(ready, connecting) }
+    fun setCameraLabel(ready: String?, connecting: String?, newPicture: Boolean = true) { aaCompositor?.setCameraLabel(ready, connecting, newPicture) }
 
     /** 3.0-voge-cam: the camera stream changed size. */
     fun setCameraSize(w: Int, h: Int) { aaCompositor?.setCameraSize(w, h) }

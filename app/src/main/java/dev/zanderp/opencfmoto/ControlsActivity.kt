@@ -359,7 +359,8 @@ class ControlsActivity : AppCompatActivity() {
         btn.setOnClickListener {
             val items = arrayOf(
                 getString(R.string.dvr_cam_front), getString(R.string.dvr_cam_rear),
-                getString(R.string.dvr_cam_off), getString(R.string.dvr_cam_host, DvrLive.host(this)),
+                getString(R.string.dvr_cam_off), getString(R.string.dvr_cam_clips),
+                getString(R.string.dvr_cam_host, DvrLive.host(this)),
             )
             com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dvr_cam_title)
@@ -368,8 +369,9 @@ class ControlsActivity : AppCompatActivity() {
                         0, 1 -> if (!DvrLive.show(this, if (which == 0) DvrLive.Cam.FRONT else DvrLive.Cam.REAR))
                             Toast.makeText(this, R.string.dvr_cam_needs_aa, Toast.LENGTH_LONG).show()
                             else Toast.makeText(this, R.string.dvr_cam_keys_hint, Toast.LENGTH_LONG).show()
-                        2 -> DvrLive.stop()
-                        3 -> askDvrHost()
+                        2 -> { DvrLive.stop(); DvrPlayback.stop() }
+                        3 -> startActivity(android.content.Intent(this, DvrClipsActivity::class.java))
+                        4 -> askDvrHost()
                     }
                     refresh()
                 }
