@@ -815,6 +815,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
     }
 
     private fun perform(action: ButtonAction) {
+        if (DvrLive.cam != null && dvrCameraKey(action)) return
         when (action) {
             ButtonAction.NONE -> {}
             ButtonAction.KNOB_FORWARD -> scroll(+1)
@@ -830,7 +831,19 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
             ButtonAction.NAV_1 -> navigate(0)
             ButtonAction.NAV_2 -> navigate(1)
             ButtonAction.NAV_3 -> navigate(2)
+            ButtonAction.DVR_CAMERA -> DvrLive.cycle(context)
         }
+    }
+
+    /**
+     * 3.0-voge-cam: while the DVR camera covers the dash, Android Auto is hidden behind it, so its keys
+     * would act blind. Directions switch front ↔ rear; OK / Back / Home go back to Android Auto.
+     */
+    private fun dvrCameraKey(action: ButtonAction): Boolean = when (action) {
+        ButtonAction.KNOB_FORWARD, ButtonAction.KNOB_BACK, ButtonAction.DPAD_UP, ButtonAction.DPAD_DOWN,
+        ButtonAction.DPAD_LEFT, ButtonAction.DPAD_RIGHT -> { log("[CAM] key → switch camera"); DvrLive.switchCamera(context); true }
+        ButtonAction.SELECT, ButtonAction.BACK, ButtonAction.HOME -> { log("[CAM] key → back to Android Auto"); DvrLive.stop(); true }
+        else -> false
     }
 
     /** Map Presentation wins while projected; otherwise Android Auto. */

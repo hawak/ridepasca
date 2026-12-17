@@ -35,6 +35,7 @@ object ExternalControl {
         "NAV1" to ButtonAction.NAV_1,
         "NAV2" to ButtonAction.NAV_2,
         "NAV3" to ButtonAction.NAV_3,
+        "CAMERA" to ButtonAction.DVR_CAMERA,
     )
 
     /** v2.4: custom dashboard switches (`…action.DASH` toggles, `DASH_ON` / `DASH_OFF` set it). */

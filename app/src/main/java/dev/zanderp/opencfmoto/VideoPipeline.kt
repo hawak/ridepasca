@@ -398,6 +398,9 @@ class VideoPipeline(
     /** 3.0-voge-cam: back to Android Auto / the dashboard. */
     fun closeCameraLayer() { aaCompositor?.closeCameraLayer() }
 
+    /** 3.0-voge-cam: the corner label ([ready] once frames flow, [connecting] before). */
+    fun setCameraLabel(ready: String?, connecting: String?) { aaCompositor?.setCameraLabel(ready, connecting) }
+
     /** 3.0-voge-cam: the camera stream changed size. */
     fun setCameraSize(w: Int, h: Int) { aaCompositor?.setCameraSize(w, h) }
 

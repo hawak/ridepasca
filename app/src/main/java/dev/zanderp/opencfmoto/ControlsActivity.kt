@@ -367,6 +367,7 @@ class ControlsActivity : AppCompatActivity() {
                     when (which) {
                         0, 1 -> if (!DvrLive.show(this, if (which == 0) DvrLive.Cam.FRONT else DvrLive.Cam.REAR))
                             Toast.makeText(this, R.string.dvr_cam_needs_aa, Toast.LENGTH_LONG).show()
+                            else Toast.makeText(this, R.string.dvr_cam_keys_hint, Toast.LENGTH_LONG).show()
                         2 -> DvrLive.stop()
                         3 -> askDvrHost()
                     }

@@ -12,4 +12,8 @@
     <string name="dvr_cam_host_title">DVR address</string>
     <string name="dvr_cam_host_message">The Voge DVR is 192.72.1.1 (the phone must be on the DVR\'s Wi-Fi). For tests at home, the IP of the PC running fake_voge_dvr.py.</string>
     <string name="dvr_cam_host_reset">Voge DVR</string>
+    <string name="dvr_cam_label_front">FRONT</string>
+    <string name="dvr_cam_label_rear">REAR</string>
+    <string name="dvr_cam_label_connecting">%1$s · connecting…</string>
+    <string name="dvr_cam_keys_hint">Remote or keyboard: forward / back = front ↔ rear, OK / Back / Home = back to Android Auto. To switch the camera on from the remote, give a gesture the action "Bike camera (DVR)" in Button mapping.</string>
 </resources>

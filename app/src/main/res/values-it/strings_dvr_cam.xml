@@ -12,4 +12,8 @@
     <string name="dvr_cam_host_title">Indirizzo del DVR</string>
     <string name="dvr_cam_host_message">Il DVR Voge è 192.72.1.1 (il telefono deve essere sul Wi-Fi del DVR). Per le prove a casa: l\'IP del PC su cui gira fake_voge_dvr.py.</string>
     <string name="dvr_cam_host_reset">DVR Voge</string>
+    <string name="dvr_cam_label_front">ANTERIORE</string>
+    <string name="dvr_cam_label_rear">POSTERIORE</string>
+    <string name="dvr_cam_label_connecting">%1$s · collegamento…</string>
+    <string name="dvr_cam_keys_hint">Telecomandino o tastiera: avanti / indietro = anteriore ↔ posteriore, OK / Indietro / Home = torna Android Auto. Per accendere la telecamera dal telecomandino, in Mappatura pulsanti dai a un gesto l\'azione "Bike camera (DVR)".</string>
 </resources>

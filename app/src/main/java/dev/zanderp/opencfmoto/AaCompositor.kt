@@ -156,6 +156,23 @@ class AaCompositor(private val log: (String) -> Unit) {
     @Volatile private var camH = 0
     private var camLastDrawMs = 0L
     private var camPending = false
+    // Corner label ("FRONT" / "REAR", or "… connecting" until the first frame), drawn over the camera.
+    @Volatile private var camLabelReady: String? = null
+    @Volatile private var camLabelConnecting: String? = null
+    private var camLabelTex = 0
+    private var camLabelShown: String? = null
+    private var camLabelBmpW = 0
+    private var camLabelBmpH = 0
+    private var camLabelForH = 0
+
+    /** Corner label: [ready] once frames flow, [connecting] before. A new camera starts on black. */
+    fun setCameraLabel(ready: String?, connecting: String?) {
+        handler.post {
+            if (ready != camLabelReady) camHas = false
+            camLabelReady = ready; camLabelConnecting = connecting
+            if (camOn && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) drawFrame()
+        }
+    }
 
     /**
      * Show the camera layer and return the Surface its decoder renders into ([w]x[h] = the stream's
@@ -244,6 +261,11 @@ class AaCompositor(private val log: (String) -> Unit) {
     private fun drawCamera(rx: Int, ry: Int, rw: Int, rh: Int) {
         camLastDrawMs = android.os.SystemClock.uptimeMillis()
         camPending = false
+        drawCameraVideo(rx, ry, rw, rh)
+        drawCameraLabel(rx, ry, rw, rh)
+    }
+
+    private fun drawCameraVideo(rx: Int, ry: Int, rw: Int, rh: Int) {
         if (!camHas || camTexId == 0 || camW <= 0 || camH <= 0 || rw <= 0 || rh <= 0) return
         val srcAspect = camW.toFloat() / camH
         val boxAspect = rw.toFloat() / rh
@@ -264,6 +286,70 @@ class AaCompositor(private val log: (String) -> Unit) {
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         GLES20.glDisableVertexAttribArray(aPosition)
         GLES20.glDisableVertexAttribArray(aTexCoord)
+    }
+
+    /** The corner label, top-left of the usable area, scaled from bike-canvas pixels into ([rx],[ry],[rw],[rh]). */
+    private fun drawCameraLabel(rx: Int, ry: Int, rw: Int, rh: Int) {
+        val text = (if (camHas) camLabelReady else camLabelConnecting) ?: return
+        if (canvasW <= 0 || canvasH <= 0 || rw <= 0 || rh <= 0) return
+        ensureCardProg()
+        if (camLabelTex == 0) { val ids = IntArray(1); GLES20.glGenTextures(1, ids, 0); camLabelTex = ids[0] }
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, camLabelTex)
+        if (text != camLabelShown || camLabelForH != canvasH) {
+            val bmp = buildCameraLabel(text, canvasH) ?: return
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
+            camLabelBmpW = bmp.width; camLabelBmpH = bmp.height
+            bmp.recycle()
+            camLabelShown = text; camLabelForH = canvasH
+        }
+        val margin = maxOf(8, canvasH / 40)
+        val left = (if (areaWpx > 0) areaX else 0) + margin
+        val top = (if (areaHpx > 0) areaY else 0) + margin
+        val glY = canvasH - top - camLabelBmpH
+        val sx = rw.toFloat() / canvasW
+        val sy = rh.toFloat() / canvasH
+        GLES20.glViewport(rx + (left * sx).toInt(), ry + (glY * sy).toInt(), maxOf(1, (camLabelBmpW * sx).toInt()), maxOf(1, (camLabelBmpH * sy).toInt()))
+        GLES20.glEnable(GLES20.GL_BLEND)
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)   // Bitmap pixels are premultiplied
+        GLES20.glUseProgram(cardProg)
+        cardQuad.position(0)
+        GLES20.glVertexAttribPointer(cardPos, 2, GLES20.GL_FLOAT, false, 16, cardQuad)
+        GLES20.glEnableVertexAttribArray(cardPos)
+        cardQuad.position(2)
+        GLES20.glVertexAttribPointer(cardTc, 2, GLES20.GL_FLOAT, false, 16, cardQuad)
+        GLES20.glEnableVertexAttribArray(cardTc)
+        GLES20.glUniform1i(cardSampler, 0)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisableVertexAttribArray(cardPos)
+        GLES20.glDisableVertexAttribArray(cardTc)
+        GLES20.glDisable(GLES20.GL_BLEND)
+    }
+
+    /** White bold text on a translucent dark pill, sized for a bike canvas [canvasH] pixels tall. */
+    private fun buildCameraLabel(text: String, canvasH: Int): Bitmap? {
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            textSize = maxOf(14f, canvasH * 0.055f)
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        }
+        val padX = paint.textSize * 0.6f
+        val padY = paint.textSize * 0.35f
+        val fm = paint.fontMetrics
+        val w = (paint.measureText(text) + 2 * padX).toInt().coerceIn(1, 4096)
+        val h = (fm.descent - fm.ascent + 2 * padY).toInt().coerceIn(1, 1024)
+        return try {
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(bmp)
+            val bg = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xA0000000.toInt() }
+            c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), h / 2f, h / 2f, bg)
+            c.drawText(text, padX, padY - fm.ascent, paint)
+            bmp
+        } catch (e: Exception) { log("[CAM] label failed: $e"); null }
     }
 
     /** Turn the live layer on ([build] runs on the GL thread each tick) or off (null: back to Android Auto). */
@@ -330,10 +416,8 @@ class AaCompositor(private val log: (String) -> Unit) {
         }
     }
 
-    /** Draws the card / live dashboard bitmap into the rect ([rx],[ry],[rw],[rh]) of the current target
-     *  (GL pixels, bottom-left origin). The bike canvas is (0,0,canvasW,canvasH); the phone preview
-     *  mirrors the same picture scaled into its own rect. */
-    private fun drawCard(rx: Int, ry: Int, rw: Int, rh: Int) {
+    /** The bitmap shader + the card texture (cards, live dashboard, camera label). GL thread. */
+    private fun ensureCardProg() {
         if (cardProg == 0) {
             cardProg = linkProgram(
                 "attribute vec4 aPos; attribute vec2 aTc; varying vec2 vTc; void main(){ gl_Position=aPos; vTc=aTc; }",
@@ -344,6 +428,13 @@ class AaCompositor(private val log: (String) -> Unit) {
             cardSampler = GLES20.glGetUniformLocation(cardProg, "sTex")
             val ids = IntArray(1); GLES20.glGenTextures(1, ids, 0); cardTex = ids[0]
         }
+    }
+
+    /** Draws the card / live dashboard bitmap into the rect ([rx],[ry],[rw],[rh]) of the current target
+     *  (GL pixels, bottom-left origin). The bike canvas is (0,0,canvasW,canvasH); the phone preview
+     *  mirrors the same picture scaled into its own rect. */
+    private fun drawCard(rx: Int, ry: Int, rw: Int, rh: Int) {
+        ensureCardProg()
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, cardTex)
         cardPending?.let { b ->

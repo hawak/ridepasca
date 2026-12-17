@@ -90,6 +90,21 @@ object DvrLive {
 
     fun toggle(ctx: Context): Boolean = if (cam != null) { stop(); true } else show(ctx, Cam.FRONT)
 
+    /** One key for everything (remote / Key Mapper): off → front → rear → off. */
+    fun cycle(ctx: Context) {
+        when (cam) {
+            null -> show(ctx, Cam.FRONT)
+            Cam.FRONT -> show(ctx, Cam.REAR)
+            Cam.REAR -> stop()
+        }
+    }
+
+    /** The label in the corner of the dash: which camera, and whether it is still connecting. */
+    private fun setLabel(ctx: Context, pipe: VideoPipeline, which: Cam) {
+        val name = ctx.getString(if (which == Cam.FRONT) R.string.dvr_cam_label_front else R.string.dvr_cam_label_rear)
+        pipe.setCameraLabel(name, ctx.getString(R.string.dvr_cam_label_connecting, name))
+    }
+
     /** Front ↔ rear while on. */
     fun switchCamera(ctx: Context) {
         val c = cam ?: return
@@ -117,6 +132,7 @@ object DvrLive {
                     layerPipe = pipe
                     if (surface == null) { log("[CAM] no camera layer (compositor not ready)"); cam = null; onChange?.invoke(); break }
                 }
+                setLabel(ctx, pipe, want)
                 var dec: AvcDecoder? = null
                 val t0 = SystemClock.elapsedRealtime()
                 try {

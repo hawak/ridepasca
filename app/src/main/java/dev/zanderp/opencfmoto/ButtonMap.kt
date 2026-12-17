@@ -24,7 +24,9 @@ enum class ButtonAction(val id: String, val label: String) {
     DPAD_RIGHT("right", "D-pad right"),
     NAV_1("nav1", "Navigate to saved place 1"),
     NAV_2("nav2", "Navigate to saved place 2"),
-    NAV_3("nav3", "Navigate to saved place 3");
+    NAV_3("nav3", "Navigate to saved place 3"),
+    /** 3.0-voge-cam: the Voge DVR's live view on the dash (off → front → rear → off), see [DvrLive]. */
+    DVR_CAMERA("dvrCam", "Bike camera (DVR): front → rear → off");
 
     /** Nav actions read better as the place's own name once one is saved. */
     fun displayLabel(context: Context): String = when (this) {
