@@ -175,9 +175,6 @@
             android:name=".TrophiesActivity"
             android:exported="false" />
         <activity
-            android:name=".FuelActivity"
-            android:exported="false" />
-        <activity
             android:name=".GarageActivity"
             android:exported="false" />
         <activity

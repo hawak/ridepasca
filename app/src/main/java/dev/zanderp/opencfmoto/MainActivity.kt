@@ -1032,7 +1032,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_check_update).setOnClickListener { checkUpdateManual() }
         findViewById<View>(R.id.btn_problem_report).setOnClickListener { reportProblem() }
         findViewById<View>(R.id.btn_donate).setOnClickListener { Support.open(this) }
-        findViewById<View>(R.id.btn_fuel)?.setOnClickListener { FuelActivity.start(this) }
+        findViewById<View>(R.id.btn_fuel)?.visibility = View.GONE  // RidePasca: no fuel prices
         findViewById<View>(R.id.btn_help)?.setOnClickListener {
             HelpMenu.show(this, shareLogs = { shareLog() }, reportProblem = { reportProblem() }, extras = helpExtras())
         }

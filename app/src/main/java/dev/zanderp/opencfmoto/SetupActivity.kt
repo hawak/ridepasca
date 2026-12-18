@@ -324,9 +324,7 @@ class SetupActivity : AppCompatActivity() {
 
     /** Watch (Wear OS) card: guide link. The watch-app updater stays in Help (needs MainActivity's launcher). */
     private fun wireWatch() {
-        findViewById<MaterialButton>(R.id.btn_watch_guide).setOnClickListener {
-            HelpMenu.openUrl(this, HelpMenu.WATCH_GUIDE_URL)
-        }
+        findViewById<MaterialButton>(R.id.btn_watch_guide).visibility = android.view.View.GONE  // RidePasca: no RideScreen guide
         findViewById<MaterialButton>(R.id.btn_dvr_probe).setOnClickListener { DvrProbe.show(this) }
     }
 

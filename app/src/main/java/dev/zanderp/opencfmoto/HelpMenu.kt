@@ -16,12 +16,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /** ❓ Help pill on the main screen: install guide, share logs, what's new, report a problem. */
 object HelpMenu {
-    const val GUIDE_URL = "https://ridescreen.app/guia/"
-    const val WATCH_GUIDE_URL = "https://ridescreen.app/reloj/"
 
     fun show(activity: Activity, shareLogs: () -> Unit, reportProblem: () -> Unit, extras: List<Pair<String, () -> Unit>> = emptyList()) {
         val items = listOf(
-            activity.getString(R.string.help_guide) to { openGuide(activity) },
+            // RidePasca: no guide of its own yet (the RideScreen one is for another app).
             activity.getString(R.string.help_interfaces) to { showInterfacesTip(activity) },
             // RidePasca: no watch app, no RideScreen release notes.
             activity.getString(R.string.help_share_logs) to shareLogs,
@@ -33,7 +31,6 @@ object HelpMenu {
             .show()
     }
 
-    fun openGuide(ctx: Context) = openUrl(ctx, GUIDE_URL)
 
     /** v2.3 · Riders found the link survives switching the dash to screen 1/2 (19 Oct). */
     fun showInterfacesTip(activity: Activity) {
