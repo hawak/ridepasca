@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rp_tile_dashcam">Dash cam</string>
+    <string name="rp_tile_dashcam_sub">Live on the dash, recorded clips</string>
+    <string name="rp_tile_remote">Remote</string>
+    <string name="rp_tile_remote_sub">BT remote, keyboard, button mapping</string>
+    <string name="rp_tile_settings">Settings</string>
+    <string name="rp_tile_settings_sub">Connection, dash screen, dashboard</string>
+    <string name="rp_tile_help">Help &amp; info</string>
+    <string name="rp_tile_help_sub">Guide, logs, report a problem, credits</string>
+</resources>

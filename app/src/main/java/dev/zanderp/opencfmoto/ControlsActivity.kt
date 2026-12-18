@@ -356,50 +356,7 @@ class ControlsActivity : AppCompatActivity() {
         }
         refresh()
         DvrLive.onChange = { btn.post { refresh() } }
-        btn.setOnClickListener {
-            val items = arrayOf(
-                getString(R.string.dvr_cam_front), getString(R.string.dvr_cam_rear),
-                getString(R.string.dvr_cam_off), getString(R.string.dvr_cam_clips),
-                getString(R.string.dvr_cam_host, DvrLive.host(this)),
-            )
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dvr_cam_title)
-                .setItems(items) { _, which ->
-                    when (which) {
-                        0, 1 -> if (!DvrLive.show(this, if (which == 0) DvrLive.Cam.FRONT else DvrLive.Cam.REAR))
-                            Toast.makeText(this, R.string.dvr_cam_needs_aa, Toast.LENGTH_LONG).show()
-                            else Toast.makeText(this, R.string.dvr_cam_keys_hint, Toast.LENGTH_LONG).show()
-                        2 -> { DvrLive.stop(); DvrPlayback.stop() }
-                        3 -> startActivity(android.content.Intent(this, DvrClipsActivity::class.java))
-                        4 -> askDvrHost()
-                    }
-                    refresh()
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        }
-    }
-
-    private fun askDvrHost() {
-        val input = EditText(this).apply {
-            hint = DvrLive.DEFAULT_HOST
-            inputType = android.text.InputType.TYPE_CLASS_PHONE
-            setText(DvrLive.host(this@ControlsActivity))
-        }
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        val box = android.widget.FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dvr_cam_host_title)
-            .setMessage(R.string.dvr_cam_host_message)
-            .setView(box)
-            .setPositiveButton(R.string.simulator_use) { _, _ ->
-                val text = input.text.toString().trim()
-                if (!SimulatorTarget.isValidIp(text)) Toast.makeText(this, R.string.simulator_bad_ip, Toast.LENGTH_SHORT).show()
-                else { DvrLive.setHost(this, text); LogBus.log("[CAM] DVR address → $text") }
-            }
-            .setNeutralButton(R.string.dvr_cam_host_reset) { _, _ -> DvrLive.setHost(this, null); LogBus.log("[CAM] DVR address → ${DvrLive.DEFAULT_HOST}") }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        btn.setOnClickListener { DvrMenu.show(this) { refresh() } }
     }
 
     private fun setupSpeedVolume() {

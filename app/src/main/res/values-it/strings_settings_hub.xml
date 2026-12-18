@@ -22,13 +22,13 @@
     <string name="settings_reset_confirm">Ripristinare solo i valori predefiniti di questo blocco?</string>
     <string name="settings_reset_done">Valori predefiniti ripristinati</string>
     <string name="settings_initial_assistant">Assistente di configurazione</string>
-    <string name="settings_watch_desc">Installa e usa RideScreen sull’orologio Wear OS. La guida spiega ogni passaggio.</string>
+    <string name="settings_watch_desc">Installa e usa RidePasca sull’orologio Wear OS. La guida spiega ogni passaggio.</string>
     <string name="settings_diag_title">Diagnostica</string>
     <string name="dvr_probe_entry">Test della telecamera della moto (prova)</string>
     <string name="backup_full_desc">Backup completo: tutte le impostazioni, viaggi, luoghi e moto di questo telefono in un unico .zip — tienilo privato, contiene codici Wi‑Fi e della chiave.</string>
     <string name="backup_full_save">Salva backup completo</string>
     <string name="backup_full_restore">Ripristina backup</string>
     <string name="backup_restore_title">Ripristinare il backup completo?</string>
-    <string name="backup_restore_message">Backup del %1$s (RideScreen AA %2$s).\n\nSostituisce impostazioni, viaggi, luoghi e moto di questo telefono con quelli del backup. Dopo, l’app si riavvia.</string>
+    <string name="backup_restore_message">Backup del %1$s (RidePasca %2$s).\n\nSostituisce impostazioni, viaggi, luoghi e moto di questo telefono con quelli del backup. Dopo, l’app si riavvia.</string>
     <string name="backup_restore_confirm">Ripristina</string>
 </resources>

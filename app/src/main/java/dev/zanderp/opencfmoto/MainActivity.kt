@@ -1038,6 +1038,13 @@ class MainActivity : AppCompatActivity() {
             HelpMenu.show(this, shareLogs = { shareLog() }, reportProblem = { reportProblem() }, extras = helpExtras())
         }
         findViewById<View>(R.id.btn_park_photo)?.setOnClickListener { takeParkingPhoto(thenStop = true) }
+        // RidePasca: its own Home on top of this screen (see RidePascaHome).
+        RidePascaHome.apply(this) {
+            HelpMenu.show(this, shareLogs = { shareLog() }, reportProblem = { reportProblem() }, extras = buildList {
+                add(getString(R.string.help_about) to { AboutActivity.start(this@MainActivity); Unit })
+                if (BuildConfig.SELF_UPDATE) add(getString(R.string.help_check_update) to { checkUpdateManual(); Unit })
+            })
+        }
         // Play build: updates come from Google Play only (Play policy forbids self-updating).
         if (!BuildConfig.SELF_UPDATE) findViewById<View>(R.id.btn_check_update).visibility = View.GONE
 
@@ -1378,8 +1385,8 @@ class MainActivity : AppCompatActivity() {
         // Wordmark: the last word in gold.
         findViewById<TextView>(R.id.brand_title).apply {
             val t = getString(R.string.brand_wordmark)
-            // "RideScreen" + " AA" in gold.
-            val split = t.lastIndexOf(' ').takeIf { it > 0 } ?: t.length
+            // RidePasca: "Ride" + "Pasca" in gold.
+            val split = t.indexOf("Pasca").takeIf { it > 0 } ?: t.length
             text = android.text.SpannableString(t).apply {
                 setSpan(
                     android.text.style.ForegroundColorSpan(RideColors.of(this@MainActivity, R.color.brand_gold)),

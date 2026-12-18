@@ -69,6 +69,8 @@ class SettingsHubActivity : AppCompatActivity() {
         }
         list.addView(help)
         for (section in SettingsSection.entries) {
+            // RidePasca: no route / trips / parking (map) and no watch app.
+            if (section == SettingsSection.ROUTE || section == SettingsSection.WATCH) continue
             val row = LayoutInflater.from(this).inflate(R.layout.row_settings_section, list, false)
             row.findViewById<TextView>(R.id.row_icon).text = section.icon
             row.findViewById<TextView>(R.id.row_title).setText(section.titleRes)
