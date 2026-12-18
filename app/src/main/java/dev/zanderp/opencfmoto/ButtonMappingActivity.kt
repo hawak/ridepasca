@@ -462,7 +462,7 @@ class ButtonMappingActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton?>(R.id.btn_external_copy)?.setOnClickListener {
             val cm = getSystemService(android.content.ClipboardManager::class.java)
-            cm?.setPrimaryClip(android.content.ClipData.newPlainText("RideScreen actions", list))
+            cm?.setPrimaryClip(android.content.ClipData.newPlainText("RidePasca actions", list))
             android.widget.Toast.makeText(this, R.string.ext_control_copied, android.widget.Toast.LENGTH_SHORT).show()
         }
     }

@@ -1,3 +1,18 @@
+RidePasca
+=========
+
+RidePasca is an unofficial app for Voge motorcycles, by hawak
+<https://github.com/hawak/ridepasca>. It is a modified version of:
+
+  - RideScreen AA, by mgb1982 and contributors
+    <https://github.com/mgb1982/ridescreen-aa>
+  - OpenCfMoto, by Alexandru (zanderp) and contributors
+    <https://github.com/zanderp/open-cfmoto>
+
+It is distributed under the same license, the GNU Affero General Public
+License version 3 (see LICENSE). Voge is a trademark of its respective owners;
+RidePasca is not affiliated with or endorsed by Voge.
+
 OpenCfMoto
 ==========
 

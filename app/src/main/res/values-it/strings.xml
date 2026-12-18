@@ -6,7 +6,7 @@
     <string name="about_license_body">Puoi usare, studiare, condividere e modificare questa app secondo la AGPL. Se ridistribuisci una versione modificata (anche come servizio di rete), devi offrire il sorgente completo corrispondente con la stessa licenza.</string>
     <string name="about_credits">Costruita sulla tradizione della comunità open-cfmoto:\n\n• dcoletto / coletz — lavoro originale su QR ed EasyConn\n• BojanJ — integrazione del ricevitore Android Auto\n• richardbizik — supporto 1000 MT‑X\n• ionutradu252 / open-cflink — comandi al manubrio, margini, riconnessione e rifiniture\n• eugen0309 — percorso Wi‑Fi Direct / CL‑C450\n• Martin Escudero (martinescudero) — percorso head unit server di Android Auto 17.4+\n• Glifaus — keep-alive Wi‑Fi Direct\n• sashop2001 — DPI di AA, attivazione Bluetooth, bulgaro\n• Authoritt — note sulla telemetria del veicolo\n• headunit-revived — stack di proiezione Android Auto (AGPL)\n\nE tutti quelli che hanno provato moto, condiviso log e segnalato problemi.</string>
     <string name="about_disclaimer">RidePasca è un progetto indipendente della comunità. Non è affiliato, approvato o sponsorizzato da CFMOTO, Carbit, Google, Android Auto o altri marchi che usano cruscotti di tipo EasyConnect (tra cui Voge, Zontes, Moto Morini, Benelli, Rieju, QJ Motor, Morbidelli, Longjia e Kove). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto e i marchi correlati appartengono ai rispettivi proprietari. Usala a tuo rischio — imposta il percorso prima di partire.</string>
-    <string name="supported_bikes_intro">Funziona con CFMoto MotoPlay / EasyConnect e altri cruscotti con framework Carbit che mostrano un QR di abbinamento. Non serve il T‑BOX. USA e internazionale — se vedi il QR, prova Collega.</string>
+    <string name="supported_bikes_intro">Pensata per le moto Voge con cruscotto Carbit / EasyConnect, quello che mostra un QR per collegare il telefono. Non serve nessuna app ufficiale.</string>
     <string name="supported_bikes_confirmed_title">Confermate dalla comunità OpenCfMoto</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT‑X / Explore / Explore GT / Ibex 800) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 675NK · 675SR‑R · 700MT Adventure · 450MT · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 450NK · scooter 150SC · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nAltre: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
     <string name="supported_bikes_other_title">Altri marchi (Carbit / EasyConnect)</string>
@@ -262,7 +262,7 @@
     <string name="main_report_a_problem">Segnala un problema</string>
     <string name="main_report_problem_message">Crea un rapporto da condividere con diagnostica + log recente (dati sensibili oscurati se non attivati in Configurazione).</string>
     <string name="main_report_hint_problem">Cosa non ha funzionato?</string>
-    <string name="main_report_hint_bike_model">Modello di moto (es. Zontes 368G)</string>
+    <string name="main_report_hint_bike_model">Modello di moto (es. Voge SR450X)</string>
     <string name="main_report_hint_year">Anno (facoltativo)</string>
     <string name="main_mirror_leave_shared_app">Lascia l\'app condivisa sullo schermo (RidePasca resta nella notifica)</string>
     <string name="main_share_problem_report">Condividi il rapporto</string>
@@ -740,7 +740,7 @@
     <string name="tv_field_peaks">Banner dei record (velocità max, inclinazione max, G max)</string>
     <string name="home_dash_options">Opzioni dashboard</string>
     <string name="settings_help">Aiuto</string>
-    <string name="settings_help_sub">Guida, log, segnala un problema, info</string>
+    <string name="settings_help_sub">Log, segnala un problema, info</string>
     <string name="garage_add_bike_scan">Aggiungi moto (scansiona QR)</string>
     <string name="status_resume_when_bike_back">riprenderà quando la moto sarà tornata</string>
 </resources>

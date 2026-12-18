@@ -138,22 +138,22 @@ class ServiceDiscoveryResponse
             }
 
             return Control.ServiceDiscoveryResponse.newBuilder().apply {
-                make = "RideScreen"
+                make = "RidePasca"
                 model = "AA"
                 year = "2024"
                 vehicleId = "opencfmoto"
                 headUnitModel = "AA"
-                headUnitMake = "RideScreen"
+                headUnitMake = "RidePasca"
                 headUnitSoftwareBuild = "1"
                 headUnitSoftwareVersion = "0.1.0"
                 driverPosition = Control.DriverPosition.DRIVER_POSITION_LEFT
                 canPlayNativeMediaDuringVr = false
                 hideProjectedClock = false
-                setDisplayName("RideScreen")
+                setDisplayName("RidePasca")
                 setHeadunitInfo(Common.HeadUnitInfo.newBuilder().apply {
-                    setHeadUnitMake("RideScreen")
+                    setHeadUnitMake("RidePasca")
                     setHeadUnitModel("AA")
-                    setMake("RideScreen")
+                    setMake("RidePasca")
                     setModel("AA")
                     setYear("2024")
                     setVehicleId("opencfmoto")

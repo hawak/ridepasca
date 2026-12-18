@@ -7,6 +7,6 @@
     <string name="rp_tile_settings">Impostazioni</string>
     <string name="rp_tile_settings_sub">Collegamento, schermo del cruscotto, dashboard</string>
     <string name="rp_tile_help">Aiuto e info</string>
-    <string name="rp_tile_help_sub">Guida, log, segnala un problema, crediti</string>
+    <string name="rp_tile_help_sub">Log, segnala un problema, crediti</string>
     <string name="rp_phone_hotspot_unsupported">Questo cruscotto chiede l\'hotspot del telefono (Zontes e altri cruscotti Carbit): RidePasca non lo supporta.</string>
 </resources>

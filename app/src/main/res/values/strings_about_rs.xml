@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="rs_about_tagline">Wireless Android Auto on your bike\'s dash (Carbit/EasyConnect dashes), with fixes and extras for the Zontes 125X / ZT125T-X. Based on OpenCfMoto.</string>
-    <string name="rs_about_community">Questions, logs or a new bike? Open an issue on GitHub or ask in the group. Donations help cover the costs.</string>
+    <string name="rs_about_tagline">Wireless Android Auto on the dash of Voge motorcycles (Carbit/EasyConnect dashes), with the bike\'s dash cam on the screen. Unofficial app, derived from RideScreen AA and OpenCfMoto.</string>
+    <string name="rs_about_community">Questions or problems? From Help and info use Report a problem or Share logs, or open an issue on GitHub with your bike, its year and your phone.</string>
     <string name="rs_about_issues">GitHub</string>
     <string name="rs_about_copyright">© 2026 RidePasca\n© 2026 Manel (mgb1982), RideScreen AA\n© 2026 Alexandru (zanderp), OpenCfMoto</string>
     <string name="rs_about_copyright_body">RidePasca is an unofficial app for Voge motorcycles, derived from RideScreen AA by Manel (mgb1982), itself derived from OpenCfMoto, © 2026 Alexandru (zanderp). Like them it is free software under the GNU AGPL v3 or later: see LICENSE and NOTICE in the repository. Voge is a trademark of its owners; RidePasca is not affiliated with Voge.</string>
@@ -9,10 +9,11 @@
     <string name="rs_about_source">RidePasca source code</string>
     <string name="rs_about_credits">• Alexandru (zanderp) — creator of OpenCfMoto, the app RideScreen AA is built on. Thank you!\n• Manel (mgb1982) — RideScreen AA: dash clock fix, Wear OS app, new design, ride extras\n\nOpenCfMoto itself builds on the open-cfmoto community:\n• dcoletto / coletz — original QR &amp; EasyConn work\n• BojanJ — Android Auto receiver integration\n• richardbizik — 1000 MT‑X support\n• ionutradu252 / open-cflink — handlebar controls, margins, reconnect &amp; polish\n• eugen0309 — Wi‑Fi Direct / CL‑C450 path\n• Martin Escudero (martinescudero) — Android Auto 17.4+ head unit server path\n• Glifaus — Wi‑Fi Direct keep-alive\n• sashop2001 — AA DPI, Bluetooth trigger, Bulgarian\n• Authoritt — vehicle telemetry field notes\n• headunit-revived — Android Auto projection stack (AGPL)\n\nAnd everyone who tested bikes, shared logs, and filed issues.\n\nSpecial thanks for the 2.4:\n• Melo — for lending the iPhone for the iOS tests\n• Inky en Moto — for the logs that got the T350X working and his video about the app (youtube.com/@inkyenmoto)\n• Luis Gil — for his help with the OBD reader\n• All the testers of the 2.4 test builds\n\nSupporters on Ko-fi — thank you!\n• Francisco Javier S.\n• José Antonio R.\n• Raul\n• Luis Gil\n• INKY\n• Juanma M.\n• Alfonsomicra\n• Isra\n• Dionisios S.\n• José Manuel\n• Karsten\n• Francesc Xavier M.\n• Jon\n• Alberto\n• Anonymous supporters</string>
     <string name="rs_thanks_title">Thank you, Alexandru</string>
-    <string name="rs_thanks_body">RidePasca exists thanks to RideScreen AA and, before it, OpenCfMoto, created by Alexandru (zanderp). The connection to the dash, wireless Android Auto, the maps, the controls and almost everything this app does is his work and that of the open-cfmoto community he brought together. RideScreen AA only adds a few things on top. If the app is useful to you, please support him too.</string>
+    <string name="rs_thanks_body">RidePasca exists thanks to RideScreen AA by Manel (mgb1982) and, before it, OpenCfMoto, created by Alexandru (zanderp). The connection to the dash, wireless Android Auto, the controls and almost everything this app does is their work and that of the open-cfmoto community. If the app is useful to you, you can support Alexandru.</string>
     <string name="rs_thanks_kofi">❤ Support Alexandru (Ko-fi)</string>
     <string name="rs_thanks_github">OpenCfMoto on GitHub</string>
     <string name="rs_thanks_discord">OpenCfMoto Discord</string>
-    <string name="rs_bikes_tested_title">Tested with RideScreen AA</string>
-    <string name="rs_bikes_tested">Zontes 125X (ZT125T-X) · 125V · 150X · 150V: everything works, including the dash clock always on time, the Wear OS app and the ride extras. Same dash, different fairing.\nZontes 368 G / 368 K / 368 E: confirmed working; the image fits the big screen from the first connection.\nIn testing: Zontes 125M (connects through the phone hotspot) and Zontes 350D (Wi‑Fi Direct QR). Got one? Your log helps.\nGPX DZ2 (reported)</string>
+    <string name="rs_bikes_tested_title">Tested with RidePasca</string>
+    <string name="rs_bikes_tested">Voge SR450X (Carbit channel 37504): Android Auto, dash clock, front and rear dash cam, recorded clips and remote.
+Other Voge models with a Carbit dash (the one with the QR): to be tested. Own one? Your log helps.</string>
 </resources>

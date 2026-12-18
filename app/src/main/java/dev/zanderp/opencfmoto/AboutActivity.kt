@@ -48,7 +48,8 @@ class AboutActivity : AppCompatActivity() {
             openUrl(URL_ISSUES)
         }
         // RideScreen AA donations (Ko-fi on GitHub builds, Google Play Billing on the Play build).
-        findViewById<MaterialButton>(R.id.btn_about_kofi).setOnClickListener { Support.open(this) }
+        // RidePasca takes no donations: hide the support button (the credits keep their own links).
+        findViewById<MaterialButton>(R.id.btn_about_kofi).visibility = android.view.View.GONE
         findViewById<MaterialButton>(R.id.btn_about_license).setOnClickListener {
             openUrl(URL_NOTICE)
         }
@@ -72,7 +73,7 @@ class AboutActivity : AppCompatActivity() {
         private const val URL_DISCORD = "https://discord.gg/KNTjJhmFZ6"
         const val URL_KOFI = "https://ko-fi.com/alexandrupopa"
         private const val URL_NOTICE =
-            "https://github.com/mgb1982/ridescreen-aa/blob/main/NOTICE"
+            "https://github.com/hawak/ridepasca/blob/main/NOTICE"
 
         fun start(ctx: Context) {
             ctx.startActivity(Intent(ctx, AboutActivity::class.java))
