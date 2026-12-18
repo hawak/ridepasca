@@ -33,7 +33,7 @@ object FullBackup {
     data class Result(val ok: Boolean, val message: String)
 
     fun suggestedFileName(): String =
-        "RideScreenAA-backup-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".zip"
+        "RidePasca-backup-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".zip"
 
     fun export(ctx: Context, out: OutputStream): Result {
         val data = File(ctx.applicationInfo.dataDir)

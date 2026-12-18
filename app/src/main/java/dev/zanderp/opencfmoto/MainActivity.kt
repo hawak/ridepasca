@@ -766,7 +766,7 @@ class MainActivity : AppCompatActivity() {
                                     "Single app — that app must stay on screen; Android sends no frames " +
                                     "in the background. Prefer GPX / Tracks or Android Auto for pocket use.\n\n" +
                                     "Bike touch does not drive mirrored apps. Continue connects and " +
-                                    "sends RideScreen AA to the background.",
+                                    "sends RidePasca to the background.",
                             )
                             .setPositiveButton("Continue") { _, _ -> startMirrorLink() }
                             .setCancelable(false)
@@ -2582,7 +2582,7 @@ class MainActivity : AppCompatActivity() {
             val dir = File(cacheDir, "logs").apply { mkdirs() }
             val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
             // .txt, not .log: some apps (Claude among them) only accept known document extensions.
-            val file = File(dir, "ridescreen-log-$stamp.txt")
+            val file = File(dir, "ridepasca-log-$stamp.txt")
             // ONE text file: this session first (what we almost always need), then the crash report
             // and earlier sessions below clear separators. Separate attachments confused which one
             // was "the" log (field feedback, 8 Oct 2026).
@@ -2612,7 +2612,7 @@ class MainActivity : AppCompatActivity() {
 
             val send = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).apply {
                 type = if (uris.size > 1) "*/*" else "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "RideScreen AA log $stamp")
+                putExtra(Intent.EXTRA_SUBJECT, "RidePasca log $stamp")
                 if (uris.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
                 else putExtra(Intent.EXTRA_STREAM, uris[0])
                 // Some apps (Claude among them) only read the shared file through ClipData; without it

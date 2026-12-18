@@ -81,6 +81,11 @@ class CgiHandler(http.server.BaseHTTPRequestHandler):
         folder = "Event" if prop == "Event" else "Normal"
         mine = [c for c in CLIPS if c[0] == folder]
         page = mine[frm:frm + count]
+        if not page and frm > 0 and STATE.get("page404", True):
+            # Assumed real DVR behaviour (SR450X, 18 Dec 2026 garage log): a page past the last clip is a 404,
+            # not an empty list. --empty-last-page gives the old, lenient answer.
+            log(f"[HTTP] dir {prop} from={frm}: past the end -> 404")
+            return self.reply(404, "<html><body><h1>404 Not Found</h1></body></html>")
         tag = "DCIM" if prop in ("DCIM", "Normal") else prop
         out = [f"<{tag}>"]
         for (fo, base, sf, sr, t) in page:
@@ -96,7 +101,7 @@ class CgiHandler(http.server.BaseHTTPRequestHandler):
 
     def send_clip(self, path):
         m = re.match(r"^/SD/(Normal|Event)/([FR])/([A-Z0-9-]+?)([FR])\.MP4$", path, re.I)
-        f = os.path.join(CLIP_DIR, f"{m.group(3)}{m.group(4).upper()}.MP4") if m else None
+        f = os.path.join(CLIP_DIR, f"{REUSE.get(m.group(3), m.group(3))}{m.group(4).upper()}.MP4") if m else None
         if not f or not os.path.exists(f):
             return self.reply(404, "<html><body><h1>404 Not Found</h1></body></html>")
         total = os.path.getsize(f)
@@ -196,6 +201,8 @@ def sprop():
 
 SPROP = None
 CLIP_SECONDS = 8
+NORMAL_LISTED = 32
+REUSE = {}           # listed-only clip base -> real clip base it is served from
 
 
 def make_clips():
@@ -203,8 +210,17 @@ def make_clips():
     os.makedirs(CLIP_DIR, exist_ok=True)
     lt = time.localtime()
     base_t = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 10, 0, 0, 0, 0, -1))   # today 10:00: same names all day
-    plan = [("Normal", "FILE", i) for i in range(5)] + [("Event", "EMER", 5)]
+    # Like the real loop recorder: many 1-minute files. 32 are listed (exactly two pages of 16, so the app
+    # also asks for a third, empty page); only the first 5 are real files, the others reuse them.
+    plan = [("Normal", "FILE", i) for i in range(NORMAL_LISTED)] + [("Event", "EMER", NORMAL_LISTED)]
     for folder, prefix, i in plan:
+        if folder == "Normal" and i >= 5:
+            t = time.localtime(base_t + i * 60)
+            base = time.strftime(f"{prefix}%y%m%d-%H%M%S-", t) + "%06d" % (1200 + i)
+            src = CLIPS[i % 5]
+            CLIPS.append((folder, base, src[2], src[3], time.strftime("%Y-%m-%d %H:%M:%S", t)))
+            REUSE[base] = src[1]
+            continue
         t = time.localtime(base_t + i * 60)
         base = time.strftime(f"{prefix}%y%m%d-%H%M%S-", t) + "%06d" % (1200 + i)
         sizes = []
@@ -354,9 +370,11 @@ def main():
     ap = argparse.ArgumentParser(description="Fake Voge DVR (AIT dash cam) for RideScreen tests.")
     ap.add_argument("--http-port", type=int, default=80)
     ap.add_argument("--rtsp-port", type=int, default=554)
+    ap.add_argument("--empty-last-page", action="store_true", help="answer an empty list past the last clip (old behaviour) instead of 404")
     ap.add_argument("--rate", type=int, default=RATE, help="clip download speed, bytes/s (default 800000)")
     a = ap.parse_args()
     globals()["RATE"] = a.rate
+    STATE["page404"] = not a.empty_last_page
     SPROP = sprop()
     make_clips()
     http_srv = ThreadingTCP(("0.0.0.0", a.http_port), CgiHandler)

@@ -119,7 +119,10 @@ class DvrClipsActivity : AppCompatActivity() {
                 loading = false
                 if (isFinishing) return@runOnUiThread
                 result.onSuccess { clips = it; status.text = getString(R.string.dvr_clips_count, it.size, DvrLive.host(this)) }
-                    .onFailure { status.text = getString(R.string.dvr_clips_unreachable, DvrLive.host(this), it.message ?: it.javaClass.simpleName) }
+                    .onFailure {
+                        status.text = if (it.message == "HTTP") getString(R.string.dvr_clips_http_error)
+                        else getString(R.string.dvr_clips_unreachable, DvrLive.host(this), it.message ?: it.javaClass.simpleName)
+                    }
                 showProgress(DvrClips.current)
                 render()
             }

@@ -242,6 +242,8 @@ object VideoPrefs {
         val qr = BikeMemory.lastQr(ctx)
         val id = ssid ?: qr?.ssid
         DashMemory.get(ctx, id)?.let { return it }
+        KnownDashes.panelFor(qr?.modelId, ctx)?.let { return it }
+        KnownDashes.lastPanel?.let { return it }
         BikeProfileHolder.active.panelSize?.let { return it }
         return BikeProfiles.selectByQr(qr, ctx).panelSize
     }

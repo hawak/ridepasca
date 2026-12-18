@@ -46,21 +46,36 @@ object DvrClips {
     fun list(ctx: Context, event: Boolean): List<Clip> {
         val host = DvrLive.host(ctx)
         val net = DvrLive.findNetwork(ctx, host)
-        val out = ArrayList<Clip>()
-        val prop = if (event) "Event" else "DCIM"
-        var from = 0
-        for (page in 0 until MAX_PAGES) {
-            val xml = Http.get(net, host, "/cgi-bin/Config.cgi?action=dir&property=$prop&format=all&count=$PAGE&from=$from").use { r ->
-                if (r.status != 200) throw IOException("DVR answered ${r.status}")
-                r.body.readBytes().toString(Charsets.UTF_8)
+        // The real SR450X DVR (18 Dec 2026 garage test) answered 404 on the normal list while the event list
+        // (one page) worked: a page past the last clip is a 404 there, not an empty list. So a failed page
+        // after the first just ends the list; a failed first page tries the folder's other name.
+        var lastError: IOException? = null
+        for (prop in if (event) listOf("Event") else listOf("DCIM", "Normal")) {
+            val out = ArrayList<Clip>()
+            var from = 0
+            var ok = true
+            for (page in 0 until MAX_PAGES) {
+                val path = "/cgi-bin/Config.cgi?action=dir&property=$prop&format=all&count=$PAGE&from=$from"
+                val xml = Http.get(net, host, path).use { r ->
+                    if (r.status != 200) {
+                        log("[CLIPS] $path → HTTP ${r.status}")
+                        null
+                    } else r.body.readBytes().toString(Charsets.UTF_8)
+                }
+                if (xml == null) {
+                    if (page == 0) { ok = false; lastError = IOException("HTTP"); break }
+                    break   // past the last page
+                }
+                val got = parse(xml, event)
+                out += got
+                if (got.size < PAGE) break
+                from += got.size
             }
-            val got = parse(xml, event)
-            out += got
-            if (got.size < PAGE) break
-            from += got.size
+            if (!ok) continue
+            log("[CLIPS] ${if (event) "event" else "normal"} list ($prop): ${out.size} clip(s) from $host")
+            return out.distinctBy { it.path }.sortedByDescending { it.time }
         }
-        log("[CLIPS] ${if (event) "event" else "normal"} list: ${out.size} clip(s) from $host")
-        return out.distinctBy { it.path }.sortedByDescending { it.time }
+        throw lastError ?: IOException("HTTP")
     }
 
     internal fun parse(xml: String, event: Boolean): List<Clip> =

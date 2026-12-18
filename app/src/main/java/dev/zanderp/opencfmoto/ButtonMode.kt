@@ -25,7 +25,7 @@ object ButtonMode {
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
 
     fun isControlAa(context: Context): Boolean =
-        BikeScope.getBoolean(prefs(context), context, KEY, false)
+        BikeScope.getBoolean(prefs(context), context, KEY, true)   // RidePasca: on by default
 
     fun set(context: Context, controlAa: Boolean) {
         BikeScope.putBoolean(prefs(context), context, KEY, controlAa)

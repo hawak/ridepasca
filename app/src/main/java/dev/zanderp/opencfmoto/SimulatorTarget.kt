@@ -58,7 +58,7 @@ object SimulatorTarget {
         if (target(ctx) == null) return null
         return QrData(
             ssid = "SIM-VOGE", pwd = "", auth = null, mac = null, name = "Voge simulator",
-            action = 1, modelId = null, sn = null, channel = "37504",
+            action = 1, modelId = "37504", sn = null, channel = "37504",
         )
     }
 

@@ -208,7 +208,7 @@ object DashCards {
         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         val greet = ctx.getString(when { hour < 6 || hour >= 21 -> R.string.dc_good_evening; hour < 14 -> R.string.dc_good_morning; else -> R.string.dc_good_afternoon })
         c.drawText(greet.uppercase(), x, y, paint(GOLD, 24f * s, font(ctx, R.font.archivo_semibold), 0.08f))
-        val name = BikeMemory.selected(ctx)?.name.orEmpty().ifBlank { "RideScreen AA" }
+        val name = BikeMemory.selected(ctx)?.name.orEmpty().ifBlank { "RidePasca" }
         val maxW = w * 0.62f
         val sp = name.indexOf(' ')
         val lines = if (sp > 0) listOf(name.substring(0, sp) to WHITE, name.substring(sp + 1) to GOLD) else listOf(name to WHITE)

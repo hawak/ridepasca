@@ -176,8 +176,10 @@ object BikeProfiles {
         BikeProfileHolder.profileOverride.resolve()?.let { return it }
         val base = selectByQrGuess(qr)
         if (context == null || qr == null) return base
+        KnownDashes.lastPanel = null
         val panel = DashMemory.get(context, qr.ssid)
             ?: KnownDashes.panelFor(qr.modelId, context)?.also {
+                KnownDashes.lastPanel = it
                 LogBus.log("[panel] known dash (QR modelId ${qr.modelId}): ${it.first}x${it.second} — fitting from the first connect")
             }
             ?: return base
@@ -831,6 +833,8 @@ object Cfdl26LandscapeProfile : BikeProfile {
  * second connect used the learned size). Sizes are the bike's real screen as logged.
  */
 internal object KnownDashes {
+    /** Panel of the known dash picked for the connect in progress (the QR may not be saved yet). */
+    @Volatile var lastPanel: Pair<Int, Int>? = null
     private data class Dash(
         val label: String,
         val profile: (() -> BikeProfile)?,
@@ -853,6 +857,9 @@ internal object KnownDashes {
         // Fill keeps Android Auto's icon bar at the bottom, where it hides under the dash's own
         // speed/fuel strip; "match aspect" margins make AA put the bar on the left instead.
         "21340" to Dash("Zontes 125X", null, 800 to 416, MatchAspectMode.OFF),
+        // Voge SR450X (channel 37504, 18 Dec 2026 RidePasca garage log): panel 1024×512. Unknown, the first
+        // connect drew AA 800×480 stretched to 1024×614 and cut its top and bottom bars.
+        "37504" to Dash("Voge SR450X", null, 1024 to 512),
     )
 
     /** Same setups by the model the rider picked ([BikePicker]) when the QR's modelId is unknown. */

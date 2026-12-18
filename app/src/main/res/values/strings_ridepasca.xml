@@ -9,4 +9,5 @@
     <string name="rp_tile_help">Help &amp; info</string>
     <string name="rp_tile_help_sub">Logs, report a problem, credits</string>
     <string name="rp_phone_hotspot_unsupported">This dash asks for the phone\'s hotspot (Zontes and other Carbit dashes): not supported by RidePasca.</string>
+    <string name="dvr_clips_http_error">The DVR is connected but did not give the clip list. Try again in a few seconds; if it keeps failing, send the logs from Help and info.</string>
 </resources>
