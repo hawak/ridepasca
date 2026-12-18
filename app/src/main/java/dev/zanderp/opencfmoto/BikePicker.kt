@@ -51,8 +51,8 @@ object BikePicker {
 
     /** Ask once per bike, right after its QR was saved. */
     fun maybeAsk(activity: Activity, raw: String, onDone: () -> Unit = {}) {
-        if (modelFor(activity, raw) != null) { onDone(); return }
-        show(activity, raw, onDone)
+        // RidePasca: the list only holds Zontes models; a Voge keeps the automatic setup, so don't ask.
+        onDone()
     }
 
     fun show(activity: Activity, raw: String, onDone: () -> Unit = {}) {

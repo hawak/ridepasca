@@ -46,7 +46,7 @@ object BottomNav {
         val intent = when (target) {
             NavTab.HOME -> Intent(activity, MainActivity::class.java)
             NavTab.TRIPS -> Intent(activity, MainActivity::class.java)
-            NavTab.BIKE -> Intent(activity, BikeHubActivity::class.java)
+            NavTab.BIKE -> Intent(activity, MainActivity::class.java)
             // SettingsHubActivity lives in another branch: by name, and SetupActivity until it exists.
             NavTab.SETTINGS -> settingsIntent(activity)
         }

@@ -64,8 +64,6 @@ object ConnectionState {
         LogBus.log("[state] $text")
         try { ConnectSound.onPhase(newPhase) } catch (_: Exception) {}
         try { ConnectWidget.onPhase(newPhase) } catch (_: Exception) {}
-        try { ControlWidget.onPhase(newPhase) } catch (_: Exception) {}
-        if (newPhase == Phase.STOPPED) try { CarbitBtNet.release() } catch (_: Exception) {}
         if (newPhase == Phase.STOPPED) try { AppHttp.releaseCellularUplink("stopped") } catch (_: Exception) {}
         try {
             listener?.invoke(newPhase, d)

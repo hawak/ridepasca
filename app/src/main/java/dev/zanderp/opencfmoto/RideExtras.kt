@@ -43,7 +43,6 @@ object RideExtras {
         if (active) {
             try { Maintenance.checkDue(app) } catch (_: Exception) {}
             Parking.clear(app)
-            BatteryAlertNotifier.onRideStart(app)
             if (rain(app)) RainCheck.runSoon(app)
             try { DashCards.refreshWeather(app) } catch (_: Exception) {}
         } else if (parking(app)) {
@@ -108,7 +107,6 @@ object Parking {
     }
 
     fun saveNow(ctx: Context) {
-        BatteryAlertNotifier.onParked(ctx)
         val nowMs = System.currentTimeMillis()
         val now = RideExtras.lastLocation(ctx, MAX_FIX_AGE_MS)?.let {
             ParkSpot.Fix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy.toInt() else 0, it.time)

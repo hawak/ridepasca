@@ -433,21 +433,18 @@ object DashboardMode {
 
     internal fun collect(ctx: Context): Data {
         val now = SystemClock.elapsedRealtime()
-        val snap = ObdLive.latest?.takeIf { now - it.atMs <= OBD_FRESH_MS }
-        if (obdSeenAt == 0L || snap != null) obdSeenAt = now
-        val configured = DashPhone.adapterConfigured(ctx)
+        // RidePasca: no OBD reader, everything comes from the phone's GPS.
+        val configured = false
         val noObd = DashFallback.noObd(configured, now - obdSeenAt)
-        val obdSpeed = snap?.speed
-        // One GPS fix feeds speed, altitude and heading (cached for 1 s, no extra location request).
-        val fix = if (obdSpeed == null || noObd || DashPhone.wantsFix(ctx)) DashPhone.gps(ctx) else null
-        val speed = pickSpeed(obdSpeed, if (obdSpeed == null) fix?.speedKmh else null)
+        val fix = DashPhone.gps(ctx)
+        val speed = pickSpeed(null, fix?.speedKmh)
         // Trip stats only while a trip is being recorded.
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
         return Data(
-            rpm = snap?.rpm, speedKmh = speed?.first, speedFromGps = speed?.second == true,
-            coolant = snap?.coolant, throttle = snap?.throttle, volt = snap?.volt,
-            load = snap?.load, intake = snap?.intake, baro = snap?.baro, absoluteLoad = snap?.absoluteLoad,
-            relativeThrottle = snap?.relativeThrottle, obdLive = snap != null,
+            rpm = null, speedKmh = speed?.first, speedFromGps = speed?.second == true,
+            coolant = null, throttle = null, volt = null,
+            load = null, intake = null, baro = null, absoluteLoad = null,
+            relativeThrottle = null, obdLive = false,
             clockMs = System.currentTimeMillis(),
             tripKm = trip?.let { it.distanceMeters / 1000.0 }, tripMovingMs = trip?.movingTimeMs,
             avgKmh = trip?.let { DashPhoneMath.avgKmh(it.distanceMeters, it.movingTimeMs) },

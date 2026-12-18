@@ -94,7 +94,6 @@ class AndroidAutoService : Service() {
                 startWatchdog()
                 isRunning = true
                 pwrSessionStart()
-                ObdLive.start(this)
                 applyGpxScreenWake(true)
                 reacquireLocks()
                 AppHttp.ensureCellularUplink()
@@ -123,7 +122,6 @@ class AndroidAutoService : Service() {
         startWatchdog()
         isRunning = true
         pwrSessionStart()
-        ObdLive.start(this)   // no-op unless the rider turned on continuous OBD reading
         return START_STICKY
     }
 
@@ -152,7 +150,6 @@ class AndroidAutoService : Service() {
             override fun run() {
                 if (!isRunning) return
                 try { tickReconnectSupervisor() } catch (e: Exception) { logTickFailure("ReconnectSupervisor", e) }
-                ObdLive.linkLost = wifiDownSince != 0L && !aaParked
                 try { tickWatchdog() } catch (e: Exception) { logTickFailure("Watchdog", e) }
                 try { adaptive.onTick(pipeline) } catch (e: Exception) { logTickFailure("Adaptive", e) }
                 try { tickTripLogging() } catch (e: Exception) { logTickFailure("TripLogging", e) }
@@ -360,9 +357,6 @@ class AndroidAutoService : Service() {
             try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) {}
             releaseScreenWake()
             releaseWifiLocks()   // parked: let the radio idle again while we wait for the bike
-            ObdLive.linkLost = false
-            try { ObdLive.stop() } catch (_: Exception) {}   // no classic-BT searching for an unpowered adapter; restarted on resume
-            LogBus.log("[OBD] live reader paused while parked")
         }
     }
 
@@ -417,7 +411,6 @@ class AndroidAutoService : Service() {
         wifiDownSince = 0L
         resumeSteadyReached = false
         LogBus.log("[AA] bike Wi-Fi back — resuming Android Auto (auto attempt)")
-        try { ObdLive.start(this) } catch (_: Exception) {}   // no-op unless continuous OBD reading is on
         // Reset the trailing detail (the park set it to "will resume…") back to the bike name so it
         // doesn't linger onto STREAMING as "Connected … — will resume when the bike is back".
         ConnectionState.set(Phase.STARTING_AA, BikeMemory.lastBikeName(applicationContext) ?: "")
@@ -923,8 +916,6 @@ class AndroidAutoService : Service() {
         if (aaParked) pwrParkedLog("parked-wait abandoned")
         pwrLog("ended")
         pwrStartAt = 0L; pwrParkedAt = 0L
-        ObdLive.linkLost = false   // static: must not carry the grace state into the next service start
-        try { ObdLive.stop() } catch (_: Exception) {}
         isRunning = false
         aaParked = false
         if (active === this) active = null
@@ -1022,7 +1013,7 @@ class AndroidAutoService : Service() {
          * the foreground path.
          */
         fun notifyForegroundResuming() {
-            active?.let { it.aaParked = false; it.wifiDownSince = 0L; it.reacquireLocks(); try { ObdLive.start(it) } catch (_: Exception) {} }
+            active?.let { it.aaParked = false; it.wifiDownSince = 0L; it.reacquireLocks() }
         }
 
         fun updateForegroundType() {

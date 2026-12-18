@@ -8,4 +8,5 @@
     <string name="rp_tile_settings_sub">Connection, dash screen, dashboard</string>
     <string name="rp_tile_help">Help &amp; info</string>
     <string name="rp_tile_help_sub">Guide, logs, report a problem, credits</string>
+    <string name="rp_phone_hotspot_unsupported">This dash asks for the phone\'s hotspot (Zontes and other Carbit dashes): not supported by RidePasca.</string>
 </resources>

@@ -147,7 +147,6 @@ object WearBridge {
             }
             PATH_KEY -> text.toIntOrNull()?.let { code -> main.post { sendKey(code) } }
             PATH_SCROLL -> text.toIntOrNull()?.let { d -> main.post { sendScroll(d) } }
-            WearLock.PATH_LOCK -> WearLock.handle(ctx.applicationContext, event.sourceNodeId, text)
         }
     }
 
@@ -218,7 +217,7 @@ object WearBridge {
         }
         // v2.5: the watch shows "Lock" during a ride (lock ends the trip), only if the keyless lock is set up.
         // Sent in every snapshot, ride or idle, so the watch always has the current answer.
-        val lockOk = WearLock.available(ctx)
+        val lockOk = false  // RidePasca: no keyless box
         o.put("lock", lockOk)
         // Diagnosis (14 Nov: no Lock button on the watch): one line per 10 min says what the watch was told.
         LogBus.logThrottled("wear-lock-flag", "[WEAR] snapshot to the watch: keyless lock available=$lockOk", 10 * 60_000L)

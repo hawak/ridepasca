@@ -113,10 +113,6 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Keyless-box shortcuts; the file is per store flavor (targetPackage differs). -->
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
         </activity>
         <!-- 2.6 · imported designs (.rsdash): "Open with" / "Share" from chat apps and file managers. They rarely know
              the type, so zip and octet-stream files are taken and the import itself checks the content. -->
@@ -154,13 +150,6 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.NoDisplay" />
-        <!-- Keyless-box voice shortcuts. Not exported: the launcher starts a package's own shortcuts on its behalf. -->
-        <activity
-            android:name=".PkeVoiceActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".QrScanActivity"
             android:exported="false" />
@@ -260,9 +249,6 @@
             android:name=".AboutActivity"
             android:exported="false" />
         <activity
-            android:name=".BikeHubActivity"
-            android:exported="false" />
-        <activity
             android:name=".ChronoActivity"
             android:exported="false" />
         <!-- Group rides: create or join a group with a code and see the riders (Worker /v2/grp). -->
@@ -337,34 +323,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/connect_widget_info" />
         </receiver>
-        <!-- v2.4 "Bike controls" strip: connect, unlock, lock, seat, fuel cap. -->
-        <receiver
-            android:name=".ControlWidget"
-            android:exported="false"
-            android:label="@string/widget_control_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/control_widget_info" />
-        </receiver>
-        <service
-            android:name=".PkeActionService"
-            android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
-        <activity
-            android:name=".PkeConfirmActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:taskAffinity=""
-            android:theme="@style/Theme.OpenCfMoto.Dialog" />
-        <activity
-            android:name=".PkeMcuScanActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:taskAffinity=""
-            android:theme="@style/Theme.OpenCfMoto.Dialog" />
     </application>
 
 </manifest>

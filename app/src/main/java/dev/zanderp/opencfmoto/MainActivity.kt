@@ -925,7 +925,6 @@ class MainActivity : AppCompatActivity() {
                 ProjectionHolder.projection = null
                 GpxSession.clear()
                 ensureLocationPermission()
-                if (simQr == null) PkeUnlockUi.unlockWithConnect(applicationContext)
                 startConnect(saved)
             } else {
                 log("→ Connect: no saved bike — scan the dash QR.")
@@ -1080,7 +1079,6 @@ class MainActivity : AppCompatActivity() {
         statsHandler.removeCallbacks(husTicker)
         statsHandler.removeCallbacks(pkeTicker)
         resumedNow = false
-        PkeBattery.onEngineChanged = null
         LogBus.log("[UI] paused (live voltage stops)")
         CrashGuard.persistSession(this)
         super.onPause()
@@ -1145,10 +1143,8 @@ class MainActivity : AppCompatActivity() {
         statsHandler.post(pkeTicker)
         resumedNow = true
         LogBus.log("[UI] resumed")
-        PkeBattery.onEngineChanged = { runOnUiThread { renderStatus(ConnectionState.phase, ConnectionState.detail); renderPkeCard() } }
         maybeStartLive()
         // Engine state straight away from the last reading (if fresh), not after the next read.
-        if (PkeBattery.engineRunning == null) PkeBattery.last(this)?.takeIf { System.currentTimeMillis() - it.voltsAtMs <= 3 * 60_000L }?.volts?.let { PkeBattery.noteVolts(it) }
         renderStatus(ConnectionState.phase, ConnectionState.detail)
         if (WifiGate.isWifiEnabled(this)) WifiGate.cancelNotification(this)
         // Retry auto-connect on resume: after finishing first-run setup, or once the bike's Wi-Fi
@@ -1204,7 +1200,6 @@ class MainActivity : AppCompatActivity() {
             log("→ widget tap: resuming the parked session")
             connectStartedAt = now
             AndroidAutoService.requestResume()
-            PkeUnlockUi.unlockWithConnect(applicationContext)
             Toast.makeText(this, R.string.widget_connect_starting, Toast.LENGTH_SHORT).show()
             return
         }
@@ -1218,7 +1213,6 @@ class MainActivity : AppCompatActivity() {
         ProjectionHolder.projection = null
         Toast.makeText(this, R.string.widget_connect_starting, Toast.LENGTH_SHORT).show()
         ensureLocationPermission()
-        PkeUnlockUi.unlockWithConnect(applicationContext)
         startConnect(saved)
     }
 
@@ -1741,23 +1735,10 @@ class MainActivity : AppCompatActivity() {
     // below ~12.8 V. Two readings in a row, hysteresis in between. Thresholds are a first guess: every
     // transition is logged with its voltage ([PKE] engine ON/OFF) so they can be tuned from real rides.
     /** True / false once known from a voltage read under 3 min ago, else null. State lives in [PkeBattery]. */
-    private fun engineState(): Boolean? = PkeBattery.engineState(this)
+    private fun engineState(): Boolean? = null  // RidePasca: no keyless box
 
     private fun pkeRefresh() {
-        if (PkeBattery.code(this).length < 8) { renderPkeCard(); return }
-        // Don't compete with the connect flow for the radio.
-        // B4: no keyless-box reads while bike camera clips download.
-        if (pkeBusy || liveOn || PkeUnlock.holdingBox || ConnectionState.phase.busy || DashcamImport.busy()) { renderPkeCard(); return }
-        pkeBusy = true
-        val app = applicationContext
-        Thread({
-            val res = try { PkeBattery.read(app) } catch (_: Exception) { null }
-            runOnUiThread {
-                pkeBusy = false
-                if (res?.reading != null) pkeFails = 0 else pkeFails++
-                renderPkeCard()
-            }
-        }, "pke-card").start()
+        // RidePasca: no keyless box.
     }
 
 
@@ -1777,164 +1758,17 @@ class MainActivity : AppCompatActivity() {
         ConnectionState.phase.let { it == Phase.STREAMING || it == Phase.MIRRORING }
 
     private fun maybeStartLive() {
-        if (liveOn || PkeUnlock.holdingBox || !liveShouldRun() || PkeBattery.code(this).length < 8) return
-        if (liveGaveUpAt != 0L && android.os.SystemClock.elapsedRealtime() - liveGaveUpAt < 5 * 60_000L) return
-        liveOn = true
-        val app = applicationContext
-        Thread({
-            var emptySessions = 0
-            try {
-                // Let a read in flight (15 s ticker) finish first: the box takes one client at a time.
-                var w = 0
-                while (pkeBusy && w++ < 40) Thread.sleep(500)
-                while (liveShouldRun()) {
-                    // A command (menu, card or widget) holds the box: wait it out, don't fight it for the link.
-                    while (liveShouldRun() && PkeUnlock.holdingBox) Thread.sleep(500)
-                    if (!liveShouldRun()) break
-                    // A6: the OBD already gives the voltage — don't hold the box's link for it. Only the lock
-                    // state is read, on a short link, at most every 30 s (and by PkeUnlock after every command).
-                    if (PkeLivePolicy.useObdVolt(ObdLive.freshVolt())) {
-                        if (!obdVoltMode) { obdVoltMode = true; LogBus.log("[PKE] live: voltage from the OBD — box link only for the lock state every ${PkeLivePolicy.LOCK_EVERY_MS / 1000} s") }
-                        val now0 = android.os.SystemClock.elapsedRealtime()
-                        if (PkeLivePolicy.lockDue(now0 - lastLockReadAt) && !PkeUnlock.holdingBox) {
-                            lastLockReadAt = now0
-                            PkeBattery.openLive(app)?.let { l -> try { l.locked() } finally { l.close() } }
-                        }
-                        runOnUiThread { renderPkeCard() }
-                        PkeBattery.livePause(1_000L) { PkeUnlock.holdingBox }
-                        continue
-                    }
-                    if (obdVoltMode) { obdVoltMode = false; LogBus.log("[PKE] live: no OBD voltage — reading it from the box every ${PkeLivePolicy.VOLT_EVERY_MS / 1000} s") }
-                    val live = PkeBattery.openLive(app)
-                    if (live == null) {
-                        if (++emptySessions >= 3) break
-                        Thread.sleep(6_000); continue
-                    }
-                    var n = 0; var miss = 0; var tick = 0
-                    var sumMs = 0L; var maxMs = 0L
-                    var statAt = android.os.SystemClock.elapsedRealtime()
-                    val t0 = statAt
-                    while (liveShouldRun() && !PkeUnlock.holdingBox && live.alive && miss < 3 &&
-                        !PkeLivePolicy.useObdVolt(ObdLive.freshVolt())) {
-                        val t = android.os.SystemClock.elapsedRealtime()
-                        val v = live.volts()
-                        val took = android.os.SystemClock.elapsedRealtime() - t
-                        if (v != null) {
-                            miss = 0; n++; sumMs += took; if (took > maxMs) maxMs = took
-                            runOnUiThread { pkeFails = 0; renderPkeCard() }
-                        } else miss++
-                        tick++
-                        if (PkeLivePolicy.lockDue(android.os.SystemClock.elapsedRealtime() - lastLockReadAt) && live.alive && !PkeUnlock.holdingBox) {
-                            lastLockReadAt = android.os.SystemClock.elapsedRealtime()
-                            val before = PkeBattery.last(app)?.locked
-                            val l = live.locked()
-                            if (l != null && l != before) runOnUiThread { renderPkeCard() }
-                        }
-                        val now = android.os.SystemClock.elapsedRealtime()
-                        if (now - statAt >= 60_000L) {
-                            statAt = now
-                            LogBus.log("[PKE] live: $n reads in ${(now - t0) / 1000} s, avg ${if (n > 0) sumMs / n else 0} ms, max $maxMs ms, misses $miss")
-                        }
-                        val rest = PkeLivePolicy.VOLT_EVERY_MS - (android.os.SystemClock.elapsedRealtime() - t)
-                        PkeBattery.livePause(rest) { PkeUnlock.holdingBox }
-                    }
-                    val handedOver = PkeUnlock.holdingBox && live.alive
-                    live.close()
-                    LogBus.log("[PKE] live: link closed after $n reads in ${(android.os.SystemClock.elapsedRealtime() - t0) / 1000} s" +
-                        (if (handedOver) " (handed the box to an action)" else if (!live.alive) " (the box dropped it)" else if (miss >= 3) " (3 unanswered queries)" else ""))
-                    if (handedOver) continue
-                    if (n == 0) { if (++emptySessions >= 3) break } else emptySessions = 0
-                    if (liveShouldRun()) Thread.sleep(3_000)
-                }
-                if (emptySessions >= 3) {
-                    liveGaveUpAt = android.os.SystemClock.elapsedRealtime()
-                    LogBus.log("[PKE] live mode not possible with this box/link — back to 15 s reads for 5 min")
-                }
-            } catch (_: InterruptedException) {
-            } catch (e: Exception) { LogBus.log("[PKE] live error: $e")
-            } finally { liveOn = false }
-        }, "pke-live").start()
+        // RidePasca: no keyless box.
     }
 
     /** Unlock / lock / seat / fuel-cap buttons: only once the PKE code and a valid McuID are set. */
     private fun renderPkeActions() {
-        val card = findViewById<View?>(R.id.pke_actions_card) ?: return
-        val ready = PkeBattery.code(this).length >= 8 && PkeUnlock.isValidMcuId(PkeUnlock.mcuId(this))
-        card.visibility = if (ready) View.VISIBLE else View.GONE
-        if (!ready) return
-        val dp = resources.displayMetrics.density
-        fun bind(id: Int, icon: Int, accent: Int, label: Int, action: PkeUnlock.Action) {
-            findViewById<TextView>(id).apply {
-                // Tinted circle + line icon on top, label below — same look as the home tiles and the widget.
-                val circle = (ContextCompat.getDrawable(this@MainActivity, icon)!!.mutate()).apply { setTint(accent) }
-                val size = (34 * dp).toInt()
-                val inset = (8 * dp).toInt()
-                val bubble = android.graphics.drawable.LayerDrawable(arrayOf(
-                    android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor((accent and 0x00FFFFFF) or 0x33000000)
-                    },
-                    circle,
-                )).apply {
-                    setLayerInset(1, inset, inset, inset, inset)
-                    setBounds(0, 0, size, size)
-                }
-                setCompoundDrawables(null, bubble, null, null)
-                compoundDrawablePadding = (4 * dp).toInt()
-                text = getString(label)
-                setOnClickListener { PkeUnlockUi.quick(this@MainActivity, action) { pkeRefresh() } }
-            }
-        }
-        bind(R.id.pke_act_unlock, R.drawable.ic_line_unlock, 0xFF5FD07A.toInt(), R.string.pke_short_unlock, PkeUnlock.Action.UNLOCK)
-        bind(R.id.pke_act_lock, R.drawable.ic_line_lock, 0xFF5B8DEF.toInt(), R.string.pke_short_lock, PkeUnlock.Action.LOCK)
-        bind(R.id.pke_act_seat, R.drawable.ic_line_seat, 0xFF4FB6A6.toInt(), R.string.pke_short_seat, PkeUnlock.Action.CUSHION)
-        bind(R.id.pke_act_fuel, R.drawable.ic_line_fuel, 0xFFE5774E.toInt(), R.string.pke_short_fuel, PkeUnlock.Action.OILBOX)
+        findViewById<View?>(R.id.pke_actions_card)?.visibility = View.GONE
     }
 
     private fun renderPkeCard() {
         renderPkeActions()
-        try { ControlWidget.onReading(applicationContext) } catch (_: Exception) {}
-        val card = findViewById<View?>(R.id.pke_card) ?: return
-        val r = if (PkeBattery.code(this).length >= 8) PkeBattery.last(this) else null
-        val now = System.currentTimeMillis()
-        if (r == null || now - r.atMs > 10 * 60_000L || (r.volts == null && r.locked == null)) {
-            card.visibility = View.GONE
-            return
-        }
-        card.visibility = View.VISIBLE
-        val running = engineState() == true
-        // A6: a fresh OBD voltage wins (the box's live link isn't opened for it then).
-        val v = ObdLive.freshVolt()?.toFloat() ?: r.volts
-        val volts = findViewById<TextView>(R.id.pke_volts)
-        volts.text = if (v != null) String.format(java.util.Locale.getDefault(), "%.1f", v) else "--"
-        // Manel (22 Oct): orange < 11.5 V parked / < 12.1 V running; red < 11.2 V parked / < 11.8 V running.
-        val red = if (running) 11.8f else 11.2f
-        val orange = if (running) 12.1f else 11.5f
-        volts.setTextColor(
-            when {
-                v == null -> getColor(R.color.text_primary)
-                v < red -> 0xFFE05A5A.toInt()
-                v < orange -> 0xFFE5774E.toInt()
-                else -> getColor(R.color.text_primary)
-            },
-        )
-        val readText = getString(
-            R.string.pke_card_read,
-            if (now - r.atMs < 10_000L) getString(R.string.pke_card_just_now)
-            else android.text.format.DateUtils.getRelativeTimeSpanString(r.atMs, now, android.text.format.DateUtils.SECOND_IN_MILLIS),
-        )
-        findViewById<TextView>(R.id.pke_sub).text = when (engineState()) {
-            true -> getString(R.string.engine_running) + " · " + readText
-            false -> getString(R.string.engine_stopped) + " · " + readText
-            null -> readText
-        }
-        findViewById<TextView>(R.id.pke_lock).apply {
-            when (r.locked) {
-                true -> { text = getString(R.string.pke_card_locked); visibility = View.VISIBLE }
-                false -> { text = getString(R.string.pke_card_unlocked); visibility = View.VISIBLE }
-                null -> visibility = View.GONE
-            }
-        }
+        findViewById<View?>(R.id.pke_card)?.visibility = View.GONE
     }
 
     private fun renderMaint() {
@@ -2409,177 +2243,11 @@ class MainActivity : AppCompatActivity() {
      * dash SSID/password for us — show assist dialog, open tether settings, then poll for EasyConn.
      */
     private fun joinPhoneHotspot(qr: QrData, gateOnAaSteady: Boolean) {
-        LogBus.log(
-            "→ phone-hotspot mode (action=${qr.action} mac=${qr.mac}) — " +
-                "assist dialog (app cannot create AP; set dash SSID/pwd in system hotspot)",
-        )
-        ConnectionState.set(Phase.JOINING_WIFI, getString(R.string.main_phone_hotspot_status))
-        // v2.3: do what Carbit Ride does — our own hotspot + its details to the dash over Bluetooth.
-        if (CarbitBtNet.findDash(this, qr.mac) != null) {
-            Thread({
-                val ok = CarbitBtNet.run(applicationContext, qr.mac)
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    if (ok) startPhoneHotspotScan(gateOnAaSteady) else showHotspotAssist(qr, gateOnAaSteady)
-                }
-            }, "carbit-btnet").start()
-            return
-        }
-        showHotspotAssist(qr, gateOnAaSteady)
+        // RidePasca: dashes where the phone hosts the Wi-Fi (Zontes 125M and other Carbit action=128) aren't supported.
+        LogBus.log("→ phone-hotspot dash (action=${qr.action}) — not supported in RidePasca")
+        ConnectionState.set(Phase.ERROR, getString(R.string.rp_phone_hotspot_unsupported))
     }
 
-    private fun showHotspotAssist(qr: QrData, gateOnAaSteady: Boolean) {
-        PhoneHotspotAssist.showSetupDialog(
-            activity = this,
-            qr = qr,
-            onContinue = { startPhoneHotspotScan(gateOnAaSteady) },
-            onCancel = {
-                ConnectionState.set(Phase.ERROR, getString(R.string.main_phone_hotspot_cancelled))
-            },
-        )
-    }
-
-    /** Poll for tether iface (~45s) then NSD / subnet EasyConn scan. */
-    private fun startPhoneHotspotScan(gateOnAaSteady: Boolean) {
-        // 125M (18 Oct): the dash told us over BLE that it joined OUR hotspot and gave its address —
-        // go straight there. Scanning for a "tether interface" missed the local-only hotspot.
-        CarbitBleNet.takeJoined()?.let { (us, dash) ->
-            ConnectionState.set(Phase.JOINING_WIFI, getString(R.string.main_phone_hotspot_status))
-            Thread({
-                try {
-                    val bind = java.net.InetAddress.getByName(us) as java.net.Inet4Address
-                    val peer = java.net.InetAddress.getByName(dash) as java.net.Inet4Address
-                    LogBus.log("[HOTSPOT] dash is on our own hotspot at $dash (we are $us) — no scan needed")
-                    hotspotHandOff(bind, peer, gateOnAaSteady)
-                } catch (e: Exception) {
-                    LogBus.log("[HOTSPOT] direct hand-off failed: $e")
-                    runOnUiThread { ConnectionState.set(Phase.ERROR, "hotspot hand-off failed") }
-                }
-            }, "phone-hotspot-direct").apply { isDaemon = true }.start()
-            return
-        }
-        val creds = PhoneHotspotAssist.loadCreds(this)
-        if (creds.ssid.isNotEmpty()) {
-            Toast.makeText(
-                this,
-                getString(R.string.main_phone_hotspot_waiting_named, creds.ssid),
-                Toast.LENGTH_LONG,
-            ).show()
-        } else {
-            Toast.makeText(this, R.string.main_phone_hotspot_hint, Toast.LENGTH_LONG).show()
-        }
-        ConnectionState.set(Phase.JOINING_WIFI, getString(R.string.main_phone_hotspot_status))
-        Thread({
-            try {
-                var subnets = emptyList<PhoneHotspotScan.Subnet>()
-                val pollRounds = 30 // ~45s at 1.5s
-                for (i in 0 until pollRounds) {
-                    if (ConnectionState.phase == Phase.STOPPED) return@Thread
-                    // Addresses the phone has as a CLIENT (mobile data, home Wi‑Fi…) are never the
-                    // hotspot: the 125M log (15 Oct) "found" rmnet_data3 / home wlan0 and then
-                    // claimed the hotspot was on. Tethering interfaces aren't client networks.
-                    val clientAddrs = try {
-                        val cm = getSystemService(android.net.ConnectivityManager::class.java)
-                        @Suppress("DEPRECATION")
-                        cm.allNetworks.flatMap { n -> cm.getLinkProperties(n)?.linkAddresses?.map { it.address }.orEmpty() }.toSet()
-                    } catch (_: Exception) { emptySet() }
-                    subnets = PhoneHotspotScan.tetheringSubnets(excluding = clientAddrs)
-                        .filterNot { sn -> listOf("rmnet", "ccmni", "v4-", "clat", "tun", "ppp", "dummy").any { sn.interfaceName.lowercase().startsWith(it) } }
-                    if (subnets.isNotEmpty()) break
-                    if (i == 0 || i % 5 == 0) {
-                        LogBus.log(
-                            "[HOTSPOT] waiting for tether interface… " +
-                                "(${i + 1}/$pollRounds) set Android hotspot" +
-                                creds.ssid.takeIf { it.isNotEmpty() }?.let { " SSID='$it'" }.orEmpty(),
-                        )
-                    }
-                    try {
-                        Thread.sleep(1_500)
-                    } catch (_: InterruptedException) {
-                        return@Thread
-                    }
-                }
-                if (subnets.isEmpty()) {
-                    // What the phone does have, so a log tells "hotspot off" from "hotspot not recognised".
-                    LogBus.log("[HOTSPOT] interfaces: " + PhoneHotspotScan.snapshotInterfaces()
-                        .filter { it.isUp && !it.isLoopback }
-                        .joinToString(" · ") { i -> i.name + " " + i.addresses.filter { it.first is java.net.Inet4Address }.joinToString(",") { "${it.first.hostAddress}/${it.second}" } })
-                    LogBus.log(
-                        "[HOTSPOT] no tether interface after wait — open hotspot settings " +
-                            "and set the dash SSID/password, then Connect again",
-                    )
-                    runOnUiThread {
-                        ConnectionState.set(Phase.ERROR, getString(R.string.main_phone_hotspot_no_iface))
-                        // The scan runs ~45 s; the screen may be gone by now (BadTokenException in 2.3 and, with only
-                        // the isFinishing check, still in 2.4.1).
-                        showSafely("hotspot dialog") {
-                            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                                .setTitle(R.string.main_phone_hotspot_dialog_title)
-                                .setMessage(R.string.main_phone_hotspot_no_iface)
-                                .setPositiveButton(R.string.main_phone_hotspot_open_settings) { _, _ ->
-                                    PhoneHotspotAssist.openHotspotSettings(this)
-                                }
-                                .setNegativeButton(android.R.string.ok, null)
-                                .show()
-                        }
-                    }
-                    return@Thread
-                }
-                val subnet = subnets.first()
-                LogBus.log(
-                    "[HOTSPOT] using ${subnet.interfaceName} " +
-                        "${subnet.localAddress.hostAddress}/${subnet.prefixLength}",
-                )
-                // Prefer NSD first (works when multicast reaches the tether iface).
-                val nsd = EasyConnDiscovery.discoverNsd(applicationContext, LogBus::log)
-                val peer = nsd?.host
-                    ?: PhoneHotspotScan.findEasyConnPeer(subnet, LogBus::log)
-                if (peer == null) {
-                    runOnUiThread {
-                        ConnectionState.set(Phase.ERROR, getString(R.string.main_phone_hotspot_no_peer))
-                        Toast.makeText(
-                            this,
-                            getString(R.string.main_phone_hotspot_no_peer),
-                            Toast.LENGTH_LONG,
-                        ).show()
-                    }
-                    return@Thread
-                }
-                hotspotHandOff(subnet.localAddress, peer, gateOnAaSteady)
-            } catch (e: Exception) {
-                LogBus.log("[HOTSPOT] failed: $e")
-                runOnUiThread {
-                    ConnectionState.set(Phase.ERROR, "hotspot scan failed")
-                }
-            }
-        }, "phone-hotspot-scan").apply { isDaemon = true }.start()
-    }
-
-    /** Dash found on the phone's hotspot: hand the link to EasyConn (now, or once AA is steady). */
-    private fun hotspotHandOff(bindIp: java.net.Inet4Address, peer: java.net.Inet4Address, gateOnAaSteady: Boolean) {
-        runOnUiThread {
-            WifiGate.cancelNotification(applicationContext)
-            if (gateOnAaSteady) {
-                LogBus.log(
-                    "→ hotspot peer ${peer.hostAddress} (waiting for AA); " +
-                        "bind=${bindIp.hostAddress}",
-                )
-                BikeLink.markP2pReady(bindIp, peer)
-            } else {
-                ConnectionState.set(Phase.PXC_CONNECTING)
-                LogBus.log("→ hotspot peer ${peer.hostAddress}; starting EasyConn PXC …")
-                try {
-                    (BikeLink.prober ?: prober).start(
-                        network = null,
-                        gatewayOverride = peer,
-                        bindIpOverride = bindIp,
-                    )
-                } catch (e: Exception) {
-                    LogBus.log("prober start failed: $e")
-                }
-            }
-        }
-    }
 
     /** Wi‑Fi Direct Group Owner path (CL‑C450 / some DIRECT- SSIDs / Zontes MAC join). */
     /** A Wi‑Fi Direct join waiting for its permission answer. */
