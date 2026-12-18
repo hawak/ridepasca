@@ -84,9 +84,9 @@ class TripsListActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.trips_day_next).setOnClickListener {
             shiftDay(1)
         }
-        findViewById<MaterialButton>(R.id.trips_all_map).setOnClickListener { TripMapActivity.startAll(this) }
+        findViewById<MaterialButton>(R.id.trips_all_map).visibility = View.GONE
         findViewById<MaterialButton>(R.id.trips_year).setOnClickListener { YearInReviewActivity.start(this) }
-        findViewById<MaterialButton>(R.id.trips_traffic_lights).setOnClickListener { TrafficLightsActivity.start(this) }
+        findViewById<MaterialButton>(R.id.trips_traffic_lights).visibility = View.GONE
         findViewById<MaterialButton?>(R.id.trips_import)?.setOnClickListener {
             try { importLauncher.launch(arrayOf("*/*")) } catch (e: Exception) {
                 Toast.makeText(this, getString(R.string.trips_import_failed, e.message ?: "?"), Toast.LENGTH_LONG).show()
@@ -240,7 +240,7 @@ class TripsListActivity : AppCompatActivity() {
                         if (!selectedForMerge.add(trip.id)) selectedForMerge.remove(trip.id)
                         renderDay()
                     }
-                } else TripMapActivity.start(this@TripsListActivity, trip.id)
+                }
             }
             setOnLongClickListener { if (!mergeSelectionMode) confirmDelete(trip); true }
         }
@@ -316,17 +316,6 @@ class TripsListActivity : AppCompatActivity() {
         }
         actions.addView(
             MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = getString(R.string.share_button)
-                textSize = 13f
-                isSingleLine = true
-                setOnClickListener { RideShare.shareTrip(this@TripsListActivity, trip) }
-                // v2.2: two equal halves, lined up with the full-width 🎬 Vídeo row below.
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                    .apply { marginEnd = dp(8) }
-            },
-        )
-        actions.addView(
-            MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 text = getString(R.string.trips_export_gpx)
                 textSize = 13f
                 isSingleLine = true
@@ -334,59 +323,7 @@ class TripsListActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             },
         )
-        // 🎬 Trip video: always here; shows the clip count (gold) when the gallery has videos
-        // recorded during this trip. Counted in the background, only if video access is granted.
-        val videoBtn = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = getString(R.string.tv_button)
-            textSize = 13f
-            setOnClickListener { TripVideoActivity.start(this@TripsListActivity, trip.id) }
-        }
-        // Its own full-width row: three buttons didn't fit side by side (the third wrapped onto two
-        // lines and got clipped), and "🎬 Vídeo · 3 clip(s)" is longer still.
-        videoBtn.isSingleLine = true
-        videoBtn.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-        ).apply { topMargin = dp(4) }
-        // Videos already made of this trip are our own files: listed even without video access.
-        clipCounter.execute {
-            val madeList = TripVideo.madeFor(this, trip)
-            val made = madeList.size
-            // v2.3: a frame of the newest video on the card, tap to watch it.
-            val thumb = madeList.firstOrNull()?.let { TripVideo.thumbnail(this, it.uri) }
-            if (made > 0) runOnUiThread {
-                if (thumb != null && videoBtn.parent is ViewGroup) {
-                    val parent = videoBtn.parent as ViewGroup
-                    parent.addView(android.widget.ImageView(this).apply {
-                        setImageBitmap(thumb)
-                        scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-                        contentDescription = getString(R.string.tv_open)
-                        clipToOutline = true
-                        outlineProvider = object : android.view.ViewOutlineProvider() {
-                            override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(10).toFloat()) }
-                        }
-                        setOnClickListener {
-                            try {
-                                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(madeList.first().uri, "video/mp4")
-                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                            } catch (_: Exception) {}
-                        }
-                    }, parent.indexOfChild(videoBtn), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(140)).apply { topMargin = dp(6) })
-                }
-                videoBtn.text = getString(R.string.tv_button_made, made)
-                videoBtn.strokeColor = android.content.res.ColorStateList.valueOf(RideColors.of(this, R.color.brand_gold))
-                videoBtn.setTextColor(RideColors.of(this, R.color.brand_gold))
-            }
-            else if (TripVideo.hasVideoAccess(this)) {
-                val n = TripVideo.quickClipCount(this, trip)
-                if (n > 0) runOnUiThread {
-                    videoBtn.text = resources.getQuantityString(R.plurals.tv_button_clips, n, n)
-                    videoBtn.strokeColor = android.content.res.ColorStateList.valueOf(RideColors.of(this, R.color.brand_gold))
-                    videoBtn.setTextColor(RideColors.of(this, R.color.brand_gold))
-                }
-            }
-        }
         col.addView(actions)
-        col.addView(videoBtn)
 
         if (trip.mergedFromIds.isNotEmpty()) {
             col.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {

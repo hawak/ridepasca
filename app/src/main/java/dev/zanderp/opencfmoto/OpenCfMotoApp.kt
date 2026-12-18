@@ -5,7 +5,6 @@ package dev.zanderp.opencfmoto
 
 import android.app.Application
 import android.content.Context
-import org.maplibre.android.MapLibre
 
 /** Process entry — installs crash capture before any Activity runs. */
 class OpenCfMotoApp : Application() {
@@ -58,13 +57,6 @@ class OpenCfMotoApp : Application() {
         try {
             AnonymousTelemetry.onAppStart(this)
         } catch (_: Exception) {
-        }
-        try {
-            MapLibre.getInstance(this)
-            // After getInstance only — AppHttp network callbacks must not set the client first.
-            AppHttp.onMapLibreReady()
-        } catch (e: Exception) {
-            android.util.Log.w("OpenCfMoto", "MapLibre init failed: $e")
         }
     }
 }

@@ -65,7 +65,6 @@ class HudViewActivity : AppCompatActivity() {
     private var noSessionToastAt = 0L
     private var fullscreen = false
     private var gpxPreview = false
-    private var gpxUi: GpxDashUi? = null
     private var boundSessionKey: String? = null
 
     // The real dash view: with the own map on the bike, a copy of the picture the dash is getting (not a second map).
@@ -286,7 +285,6 @@ class HudViewActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         // We keep configChanges so the map isn't torn down — still reflow the Waze chrome.
-        gpxUi?.onConfigurationChanged()
         applyOrientation()
     }
 
@@ -345,7 +343,6 @@ class HudViewActivity : AppCompatActivity() {
                 if (ConnectionState.phase != Phase.STREAMING && ConnectionState.phase != Phase.MIRRORING) {
                     GpxSession.abandonStaleNavigation("map hub")
                 }
-                GpxActivity.start(this)
             }
         }
         syncModeSelector()
@@ -436,7 +433,7 @@ class HudViewActivity : AppCompatActivity() {
     }
 
     private fun startGpxPreview(reload: Boolean) {
-        if (gpxPreview && gpxUi != null && !reload) {
+        if (gpxPreview && !reload) {
             hint.visibility = View.GONE
             return
         }
@@ -458,24 +455,10 @@ class HudViewActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
             ),
         )
-        val ui = GpxDashUi(this, root, { LogBus.log(it) }, isAlive = { !isFinishing && gpxPreview })
-        val ok = try {
-            ui.bind()
-        } catch (e: Exception) {
-            LogBus.log("[HUD] bind map failed: $e")
-            false
-        } catch (oom: OutOfMemoryError) {
-            LogBus.log("[HUD] bind map OOM: $oom")
-            false
-        }
-        if (!ok) {
-            gpxPreview = false
-            try { ui.release() } catch (_: Exception) {}
-            gpxHost.removeAllViews()
-            Toast.makeText(this, getString(R.string.cuadro_map_load_failed), Toast.LENGTH_LONG).show()
-            return
-        }
-        gpxUi = ui
+        // RidePasca: no maps. Never reached (GpxSession is never started).
+        gpxPreview = false
+        gpxHost.removeAllViews()
+        if (true) return
         boundSessionKey = sessionKey()
         surface.visibility = View.GONE
         gpxHost.visibility = View.VISIBLE
@@ -495,14 +478,12 @@ class HudViewActivity : AppCompatActivity() {
     }
 
     private fun stopGpxPreview() {
-        if (!gpxPreview && gpxUi == null) {
+        if (!gpxPreview) {
             boundSessionKey = null
             return
         }
         gpxPreview = false
         boundSessionKey = null
-        try { gpxUi?.release() } catch (_: Exception) {}
-        gpxUi = null
         gpxHost.removeAllViews()
         gpxHost.visibility = View.GONE
         insetsController.show(SafeInsets.BARS)

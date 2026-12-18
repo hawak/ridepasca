@@ -1,20 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RideScreen AA launcher monochrome (themed icons): the dash screen with the bike, and a
-     navigation-arrow badge on its corner. Scaled into the adaptive-icon safe zone. -->
+<!-- RidePasca launcher monochrome (themed icons): a gold dial with its needle (the dashboard) and a red REC dot (the dash cam).
+     Scaled into the adaptive-icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8">
-        <group android:translateX="0" android:translateY="4">
-            <path android:strokeColor="#FFFFFF" android:strokeWidth="4.5"
-                android:pathData="M33,30h42a8,8 0,0 1,8 8v28a8,8 0,0 1,-8 8h-42a8,8 0,0 1,-8 -8v-28a8,8 0,0 1,8 -8z" />
-            <group android:translateX="39.5" android:translateY="37" android:scaleX="1.25" android:scaleY="1.25">
-                <path android:fillColor="#FFFFFF" android:pathData="M19.44,9.03L15.41,5H11v2h3.59l2,2H5c-2.8,0 -5,2.2 -5,5s2.2,5 5,5c2.46,0 4.45,-1.69 4.9,-4h1.65l2.77,-2.77c-0.21,0.54 -0.32,1.14 -0.32,1.77 0,2.8 2.2,5 5,5s5,-2.2 5,-5c0,-2.79 -2.21,-5 -5.01,-4.97zM7.82,15C7.4,16.15 6.28,17 5,17c-1.63,0 -3,-1.37 -3,-3s1.37,-3 3,-3c1.28,0 2.4,0.85 2.82,2L5,13v2h2.82zM19,17c-1.63,0 -3,-1.37 -3,-3s1.37,-3 3,-3 3,1.37 3,3 -1.37,3 -3,3z" />
-            </group>
-            <path android:fillColor="#FFFFFF"
-                android:pathData="M78,27L83,38.5L78,35.8L73,38.5Z" />
-        </group>
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round"
+            android:pathData="M37.03,74.97 A24,24 0 0,1 66,37.2" />
+        <path android:fillColor="#FFFFFF" android:pathData="M56.17,59.25 L51.83,56.75 L63,42.4 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M49,58a5,5 0,1 0,10 0a5,5 0,1 0,-10 0z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M68,34a8,8 0,1 0,16 0a8,8 0,1 0,-16 0z" />
     </group>
 </vector>

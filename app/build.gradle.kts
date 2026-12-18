@@ -24,14 +24,14 @@ android {
         applicationId = "app.ridepasca"   // RidePasca: own id, installs next to RideScreen
         minSdk = 29
         targetSdk = 36
-        versionCode = 2
+        versionCode = 3
         // Fork builds: CI passes -PversionSuffix (e.g. "-zontes2" for a release, "-dev" otherwise) so
         // the About screen and the log's [BUILD] line tell which fork build is installed.
         // RideScreen AA: CI passes -PappVersion (from the release tag, e.g. "1", "1.1") and
         // -PversionSuffix ("" for a release, "-dev" otherwise). Shown as "v<versionName>".
         // 2.7 pre-release: hardcoded because the CI only versions release/v* and tags (prerelease/* normally gets
         // "1-dev.<run>"). Restore the -P versioning (see release/v2.6.1) for the final 2.7.
-        versionName = "0.2"
+        versionName = "0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -143,11 +143,9 @@ dependencies {
     implementation(libs.jmdns)
     implementation(libs.protobuf.java)
     implementation(libs.conscrypt.android)
-    implementation(libs.osmdroid)
     implementation(libs.media3.transformer)
     implementation(libs.media3.effect)
     implementation(libs.media3.common)
-    implementation(libs.maplibre)
     // Wear OS companion link (module :wear).
     implementation(libs.play.services.wearable)
     // Compile-time OkHttp for MapLibre cellular pin (MapLibre brings it as runtime only).

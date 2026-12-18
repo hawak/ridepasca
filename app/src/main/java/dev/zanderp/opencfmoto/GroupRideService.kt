@@ -106,7 +106,7 @@ class GroupRideService : Service() {
     }
 
     private fun build(count: Int): Notification {
-        val open = Intent(this, GroupRideActivity::class.java)
+        val open = Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val openPi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val leave = Intent(this, GroupRideService::class.java).setAction(ACTION_LEAVE)

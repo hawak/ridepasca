@@ -1564,7 +1564,6 @@ class MainActivity : AppCompatActivity() {
         buildTile(R.id.btn_controls, R.drawable.ic_line_pad, 0xFF5B8DEF.toInt(), getString(R.string.home_big_pad), getString(R.string.home_big_controls_sub), big = true)
         buildTile(R.id.btn_hud_view, R.drawable.ic_line_dash, 0xFF4FB6A6.toInt(), getString(R.string.cuadro_title), getString(R.string.home_big_hud_sub), big = true)
         buildTile(R.id.btn_trip, R.drawable.ic_line_watch, 0xFF5FD07A.toInt(), getString(R.string.home_big_trip), getString(R.string.home_big_trip_sub), big = true)
-        findViewById<View>(R.id.btn_traffic_lights)?.setOnClickListener { startActivity(Intent(this, TrafficLightsActivity::class.java)) }
         findViewById<View>(R.id.parked_walk)?.setOnClickListener {
             val spot = Parking.get(this) ?: return@setOnClickListener
             try { startActivity(Parking.walkIntent(spot)) } catch (_: Exception) {
@@ -1665,8 +1664,7 @@ class MainActivity : AppCompatActivity() {
         val on = GroupRide.active
         if (!GroupRide.available || (BikeMemory.hasSaved(this) && !on)) { card.visibility = View.GONE; return }
         findViewById<TextView>(R.id.group_home_sub).setText(if (on) R.string.grp_entry_on else R.string.grp_entry_sub)
-        card.setOnClickListener { GroupRideActivity.start(this) }
-        card.visibility = View.VISIBLE
+        card.visibility = View.GONE  // RidePasca: no group ride
     }
 
     private fun renderHomeMode(phase: Phase) {
@@ -2804,11 +2802,11 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.main_searching_dash, dest), Toast.LENGTH_SHORT).show()
             return
         }
-        // 3) Nothing projected → Map hub on the phone.
-        GpxActivity.startSearch(this, dest)
+        // 3) Nothing projected: RidePasca has no phone map.
+        Toast.makeText(this, R.string.dvr_cam_needs_aa, Toast.LENGTH_SHORT).show()
     }
 
-    private fun pickDestinationForDash(dest: String) = DashDestination.pick(this, dest) { GpxActivity.startSearch(this, dest) }
+    private fun pickDestinationForDash(dest: String) = DashDestination.pick(this, dest) { }
 
     /**
      * Look up [dest] (location-biased when possible), then fire Google Maps navigation with
@@ -2894,8 +2892,7 @@ class MainActivity : AppCompatActivity() {
         if (ConnectionState.phase != Phase.STREAMING && ConnectionState.phase != Phase.MIRRORING) {
             GpxSession.abandonStaleNavigation("map hub")
         }
-        log("→ Map: open Hub")
-        GpxActivity.start(this)
+        log("→ Map: not in RidePasca")
     }
 
     /**
@@ -3174,8 +3171,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun beginGpxProjection(toBike: Boolean = false) {
         if (!GpxSession.active) {
-            log("→ Map: nothing prepared — open Map / GPX first")
-            GpxActivity.start(this)
+            log("→ Map: nothing prepared")
             return
         }
         pendingAaStart = false

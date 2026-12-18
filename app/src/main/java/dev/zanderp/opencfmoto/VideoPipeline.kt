@@ -79,7 +79,6 @@ class VideoPipeline(
     private var projectionCallback: android.media.projection.MediaProjection.Callback? = null
     private var mirrorDisplayListener: DisplayManager.DisplayListener? = null
     private var gpxVoice: GpxVoice? = null
-    private var gpxDashUi: GpxDashUi? = null
     private var encoderW = 0
     private var encoderH = 0
     @Volatile private var running = false
@@ -590,48 +589,10 @@ class VideoPipeline(
         }
     }
 
-    @SuppressLint("MissingPermission")
+    /** RidePasca has no maps: the map Presentation is never built, show the normal screen instead. */
     private fun setupGpxPresentation() {
-        try {
-            if (!GpxSession.active) {
-                log("[GPX] session inactive — placeholder"); setupDisplayAndPresentation(); return
-            }
-            if (GpxSession.mode == GpxSession.Mode.GPX && GpxSession.trackFile == null) {
-                log("[GPX] no track — placeholder"); setupDisplayAndPresentation(); return
-            }
-            val display = createOwnVirtualDisplay() ?: return
-            val pres = Presentation(context, display)
-            // VirtualDisplay Presentation contexts often lack the app theme — AppCompat/Material
-            // ?attr/… then fail with InflateException "Error inflating class <unknown>".
-            val themed = ContextThemeWrapper(pres.context, R.style.Theme_OpenCfMoto)
-            val root = LayoutInflater.from(themed).inflate(R.layout.presentation_gpx, null)
-            val ui = GpxDashUi(themed, root, log, isAlive = { running }, projected = true)
-            if (!ui.bind()) {
-                ui.release()
-                setupDisplayAndPresentation()
-                return
-            }
-            gpxDashUi = ui
-            gpxVoice = null
-            pres.setContentView(root)
-            try {
-                pres.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            } catch (_: Exception) {
-            }
-            pres.show()
-            presentation = pres
-            liveMap = this
-            // Screen + FGS wake so phone sleep / background doesn't stall VirtualDisplay.
-            AppHttp.ensureCellularUplink()
-            AndroidAutoService.setGpxScreenWake(context, true)
-            log("[GPX] presentation shown → ${width}x${height}")
-        } catch (e: Exception) {
-            val cause = generateSequence(e.cause) { it.cause }.lastOrNull()
-            log("[GPX] presentation failed: $e${cause?.let { " cause=$it" } ?: ""}")
-            try { gpxDashUi?.release() } catch (_: Exception) {}
-            gpxDashUi = null
-            setupDisplayAndPresentation()
-        }
+        log("[GPX] no maps in RidePasca — placeholder")
+        setupDisplayAndPresentation()
     }
 
     private fun createOwnVirtualDisplay(): android.view.Display? {
@@ -988,7 +949,7 @@ class VideoPipeline(
         // Soft AA→Map keeps the FGS wake; only release when this was the map Presentation itself
         // or a full stop (abandonNavigation). Soft-switch stops the AA compositor with
         // abandonNavigation=false and must not drop the screen wake before GPX attaches.
-        if (abandonNavigation || gpxDashUi != null) {
+        if (abandonNavigation) {
             AndroidAutoService.setGpxScreenWake(context, false)
         }
         GpxSession.clearTouchTarget()
@@ -1000,8 +961,6 @@ class VideoPipeline(
         try { gpxVoice?.shutdown() } catch (_: Exception) {}
         gpxVoice = null
         main.post {
-            try { gpxDashUi?.release() } catch (_: Exception) {}
-            gpxDashUi = null
             try { presentation?.dismiss() } catch (_: Exception) {}
             presentation = null
             if (liveMap === this) liveMap = null

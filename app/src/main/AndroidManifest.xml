@@ -173,34 +173,6 @@
         <activity
             android:name=".TripActivity"
             android:exported="false" />
-        <!-- "Open with RideScreen" for a .gpx from Files, mail or a chat. Those apps seldom give the real type, so
-             xml and octet-stream are taken too and the import itself checks that it is a GPX with points. -->
-        <activity
-            android:name=".GpxActivity"
-            android:exported="true"
-            android:launchMode="singleTop">
-            <intent-filter android:label="@string/gpx_open_with">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:mimeType="application/gpx+xml" />
-                <data android:mimeType="application/gpx" />
-                <data android:mimeType="application/xml" />
-                <data android:mimeType="text/xml" />
-                <data android:mimeType="application/octet-stream" />
-            </intent-filter>
-            <intent-filter android:label="@string/gpx_open_with">
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/gpx+xml" />
-                <data android:mimeType="application/gpx" />
-                <data android:mimeType="application/xml" />
-                <data android:mimeType="text/xml" />
-                <data android:mimeType="application/octet-stream" />
-            </intent-filter>
-        </activity>
         <activity
             android:name=".TripsListActivity"
             android:exported="false" />
@@ -215,9 +187,6 @@
             android:exported="false" />
         <activity
             android:name=".FuelActivity"
-            android:exported="false" />
-        <activity
-            android:name=".TripMapActivity"
             android:exported="false" />
         <activity
             android:name=".GarageActivity"
@@ -246,12 +215,6 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".ParkingPhotoActivity"
-            android:exported="false" />
-        <activity
-            android:name=".TripVideoActivity"
-            android:exported="false" />
-        <activity
-            android:name=".TrafficLightsActivity"
             android:exported="false" />
         <activity
             android:name=".CrashSettingsActivity"
@@ -297,9 +260,6 @@
             android:name=".AboutActivity"
             android:exported="false" />
         <activity
-            android:name=".TripsHubActivity"
-            android:exported="false" />
-        <activity
             android:name=".BikeHubActivity"
             android:exported="false" />
         <activity
@@ -308,9 +268,6 @@
         <!-- Group rides: create or join a group with a code and see the riders (Worker /v2/grp). -->
         <activity
             android:name=".ThemeActivity"
-            android:exported="false" />
-        <activity
-            android:name=".GroupRideActivity"
             android:exported="false" />
         <!-- Group rides with the screen off and no bike connected: keeps the posting loop and the GPS alive. Started only with the app visible. -->
         <service
@@ -327,10 +284,6 @@
         </service>
         <service
             android:name=".DashcamImportService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-        <service
-            android:name=".TripVideoService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service

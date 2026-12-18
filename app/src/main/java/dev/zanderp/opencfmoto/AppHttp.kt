@@ -251,13 +251,7 @@ object AppHttp {
         }
         val client = builder.build()
         mapLibreClient = client
-        if (mapLibreReady) {
-            try {
-                org.maplibre.android.module.http.HttpRequestUtil.setOkHttpClient(client)
-            } catch (t: Throwable) {
-                LogBus.log("[NET] MapLibre setOkHttpClient failed: $t")
-            }
-        }
+        // RidePasca: no MapLibre, the client is only kept for the code that still asks for it.
         return client
     }
 
