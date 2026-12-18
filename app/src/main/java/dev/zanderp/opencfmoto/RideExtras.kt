@@ -33,13 +33,10 @@ object RideExtras {
     fun rain(ctx: Context) = prefs(ctx).getBoolean("rain", true)
     fun setRain(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("rain", on).apply()
 
-    /** Called by WearBridge.sync when projection to the dash starts / ends. */
+    /** Called by RideSession.sync when projection to the dash starts / ends. */
     fun onSession(ctx: Context, active: Boolean) {
         val app = ctx.applicationContext
-        LiveShare.onSession(active)
-        try { GroupRide.onSession(active) } catch (_: Exception) {}
         try { CrashDetector.onSession(app, active) } catch (_: Exception) {}
-        try { PaxLink.onSession(app, active) } catch (_: Exception) {}
         if (active) {
             try { Maintenance.checkDue(app) } catch (_: Exception) {}
             Parking.clear(app)
@@ -191,7 +188,6 @@ object Parking {
         if (spot == null) "" else JSONObject().put("lat", spot.lat).put("lon", spot.lon).put("t", spot.time).toString()
 
     private fun changed(ctx: Context) {
-        WearBridge.sendToWatches(ctx, WearBridge.PATH_PARKED, json(get(ctx)))
         ParkingWidget.updateAll(ctx)
     }
 }

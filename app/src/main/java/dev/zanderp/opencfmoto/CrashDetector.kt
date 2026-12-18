@@ -251,7 +251,6 @@ object CrashDetector : SensorEventListener {
             alarmEndsAt = SystemClock.elapsedRealtime() + COUNTDOWN_S * 1000L
             playAlarm()
             showAlarmUi()
-            WearBridge.sendToWatches(app, WearBridge.PATH_CRASH, "start:$COUNTDOWN_S")
             main.postDelayed(countdownEnd, COUNTDOWN_S * 1000L)
         }
     }
@@ -267,7 +266,6 @@ object CrashDetector : SensorEventListener {
             main.removeCallbacks(countdownEnd)
             stopAlarmSound()
             dismissNotification(ctx)
-            WearBridge.sendToWatches(ctx.applicationContext, WearBridge.PATH_CRASH, "stop")
             LogBus.log("[CRASH] alarm cancelled ($from)")
             CrashAlertActivity.close()
         }
@@ -286,7 +284,6 @@ object CrashDetector : SensorEventListener {
         if (!alarmActive) return@Runnable
         alarmActive = false
         stopAlarmSound()
-        WearBridge.sendToWatches(app, WearBridge.PATH_CRASH, "sent")
         val test = alarmTest
         val sent = sendAlerts(app, followUp = false, test = test)
         CrashAlertActivity.showSent(sent, test)

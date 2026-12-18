@@ -216,15 +216,6 @@ object GroupRouteLogic {
         else -> 60_000L
     }
 
-    /** What an answer to "share" or "stop sharing" means for the creator. */
-    fun sent(status: Int, error: String?, retryMs: Long?, hasResult: Boolean): GroupRide.RouteSent = when {
-        status in 200..299 && hasResult -> GroupRide.RouteSent.Done
-        status == 429 && error == "slow_down" -> GroupRide.RouteSent.Wait((retryMs ?: 30_000L).coerceIn(1_000L, 60_000L))
-        status == 429 && error == "route_limit" -> GroupRide.RouteSent.NoMoreChanges
-        status == 403 -> GroupRide.RouteSent.NotCreator
-        else -> GroupRide.RouteSent.Failed
-    }
-
     /** The line as a track to draw and follow; its stops ride along as waypoints, for the pins of the map. */
     fun toTrack(r: SharedRoute, fallbackName: String): GpxTrack = GpxTrack(
         r.name ?: fallbackName,

@@ -78,7 +78,6 @@ object BikeMemory {
         prefs(ctx).edit().putString(KEY_SELECTED, raw).apply()
         try { ParkingWidget.updateAll(ctx) } catch (_: Exception) {}
         try { ConnectWidget.refresh(ctx) } catch (_: Exception) {}
-        try { WearBikePhoto.push(ctx) } catch (_: Exception) {}
     }
 
     /** Give a bike a new display name (blank keeps the current one). */
@@ -95,7 +94,6 @@ object BikeMemory {
         // The home-screen widgets and the watch use the selected bike's photo.
         try { ParkingWidget.updateAll(ctx) } catch (_: Exception) {}
         try { ConnectWidget.refresh(ctx) } catch (_: Exception) {}
-        try { WearBikePhoto.push(ctx) } catch (_: Exception) {}
     }
 
     fun remove(ctx: Context, raw: String) {

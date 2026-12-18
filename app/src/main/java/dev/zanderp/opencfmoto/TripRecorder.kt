@@ -81,7 +81,6 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         }
         RideMotion.acquire(appContext, MOTION_OWNER)
         startMotionTicker()
-        WearBridge.sendToWatches(appContext, WearBridge.PATH_HR, "on")   // the watch keeps measuring the pulse while we record
         emit()
         return true
     }
@@ -143,7 +142,6 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         motionTicker = motionExec.scheduleWithFixedDelay({
             try {
                 if (!recording) return@scheduleWithFixedDelay
-                if (++hrBeat % HR_KEEPALIVE_TICKS == 0) WearBridge.sendToWatches(appContext, WearBridge.PATH_HR, "on")
                 val m = RideMotion.latest() ?: return@scheduleWithFixedDelay
                 val s = MotionTripSample(
                     m.atMs, m.leanDeg?.let { Math.round(it * 10) / 10.0 },
@@ -162,7 +160,6 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         motionTicker?.cancel(false)
         motionTicker = null
         RideMotion.release(MOTION_OWNER)
-        WearBridge.sendToWatches(appContext, WearBridge.PATH_HR, "off")
     }
 
     override fun onLocationChanged(location: Location) {

@@ -143,7 +143,6 @@ object TurnHaptics {
         val ctx = appCtx ?: return
         if (!enabled) return
         val o = JSONObject().put("k", kind.id).put("n", exit).put("d", meters).put("p", phase)
-        LogBus.log("[NAV] buzz $phase ${kind.name} at ${meters} m")
-        WearBridge.sendToWatches(ctx, WearBridge.PATH_TURN, o.toString())
+        LogBus.log("[NAV] turn $phase ${kind.name} at ${meters} m (o=$o, ctx=${ctx.packageName})")  // RidePasca: no watch
     }
 }

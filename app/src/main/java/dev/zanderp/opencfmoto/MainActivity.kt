@@ -401,11 +401,6 @@ class MainActivity : AppCompatActivity() {
         if (!ok) Toast.makeText(this, R.string.arrive_no_sms, Toast.LENGTH_LONG).show()
     }
 
-    /** ⌚ Watch updater: an APK file the rider already has on the phone. */
-    private val wearApkLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) WearUpdater.sendFromUri(this, uri)
-    }
-
     private val takePhotoLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { _ ->
         val thenStop = photoThenStop
         photoThenStop = false
@@ -1574,12 +1569,6 @@ class MainActivity : AppCompatActivity() {
         add(getString(if (logPanel.visibility == View.VISIBLE) R.string.main_hide_logs else R.string.help_view_logs) to { toggleLogBtn.performClick(); Unit })
         add(getString(R.string.help_about) to { AboutActivity.start(this@MainActivity); Unit })
         if (BuildConfig.SELF_UPDATE) add(getString(R.string.help_check_update) to { checkUpdateManual(); Unit })
-        if (BuildConfig.SELF_UPDATE) add(getString(R.string.help_update_watch) to {
-            WearUpdater.showDialog(this@MainActivity) {
-                try { wearApkLauncher.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream", "*/*")) }
-                catch (_: Exception) { Toast.makeText(this@MainActivity, R.string.open_failed, Toast.LENGTH_SHORT).show() }
-            }; Unit
-        })
         // 2.6 menus: passenger mode, keyless box, OBD, camera clips and heart rate moved to the Trips / Bike
         // tabs; the DVR probe to Settings ▸ Advanced. Help only holds help.
         add(getString(R.string.help_support) to { Support.open(this@MainActivity); Unit })
@@ -1654,11 +1643,7 @@ class MainActivity : AppCompatActivity() {
      * other entry is in the Trips tab), and for everybody while a group is active.
      */
     private fun renderGroupCard() {
-        val card = findViewById<View?>(R.id.group_home_card) ?: return
-        val on = GroupRide.active
-        if (!GroupRide.available || (BikeMemory.hasSaved(this) && !on)) { card.visibility = View.GONE; return }
-        findViewById<TextView>(R.id.group_home_sub).setText(if (on) R.string.grp_entry_on else R.string.grp_entry_sub)
-        card.visibility = View.GONE  // RidePasca: no group ride
+        findViewById<View?>(R.id.group_home_card)?.visibility = View.GONE  // RidePasca: no group ride
     }
 
     private fun renderHomeMode(phase: Phase) {
@@ -1787,27 +1772,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderLive() {
-        val box = findViewById<View?>(R.id.btn_live) ?: return
-        if (!LiveShare.available) {
-            box.alpha = 0.4f
-            box.setOnClickListener(null)
-            setTileSub(R.id.btn_live, null)
-            return
-        }
-        box.alpha = 1f
-        if (LiveShare.active) {
-            setTileSub(R.id.btn_live, getString(R.string.home_tile_live_on))
-            box.setOnClickListener {
-                LiveShare.stop()
-                Toast.makeText(this, R.string.live_stopped, Toast.LENGTH_SHORT).show()
-                renderLive()
-            }
-            box.setOnLongClickListener { LiveShare.shareLink(this); true }
-        } else {
-            setTileSub(R.id.btn_live, null)
-            box.setOnClickListener { LiveShare.begin(this) }
-            box.setOnLongClickListener(null)
-        }
+        findViewById<View?>(R.id.btn_live)?.visibility = View.GONE  // RidePasca: no live position sharing
     }
 
     private fun renderParked() {

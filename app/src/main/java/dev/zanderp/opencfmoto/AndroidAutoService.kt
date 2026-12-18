@@ -168,7 +168,7 @@ class AndroidAutoService : Service() {
     private fun tickTripLogging() {
         TripAutoLog.sync(this)
         SpeedVolume.sync(this)
-        WearBridge.sync(this)
+        RideSession.sync(this)
         // Save the log to disk every ~30 s while riding: if Android kills the process after the
         // ride (app in the background), the ride's log survives for Share Logs.
         if (++persistTicks % 6 == 0) try { CrashGuard.persistSessionAsync(this) } catch (_: Exception) {}
@@ -336,7 +336,7 @@ class AndroidAutoService : Service() {
         // Don't bank the trip if the map HUD is still live — [TripAutoLog] keeps recording.
         try { TripAutoLog.sync(this) } catch (_: Exception) {}
         try { SpeedVolume.sync(this) } catch (_: Exception) {}
-        try { WearBridge.sync(this) } catch (_: Exception) {}
+        try { RideSession.sync(this) } catch (_: Exception) {}
         try { CrashGuard.persistSessionAsync(this) } catch (_: Exception) {}
         try { BikeLink.prober?.stop() } catch (_: Exception) {}
         try { mediaButtons?.stop() } catch (_: Exception) {}
@@ -898,7 +898,7 @@ class AndroidAutoService : Service() {
         // Bank the trip unless the map UI is still bound (phone preview); onDestroy syncs again.
         try { TripAutoLog.sync(this) } catch (_: Exception) {}
         try { SpeedVolume.sync(this) } catch (_: Exception) {}
-        try { WearBridge.sync(this) } catch (_: Exception) {}
+        try { RideSession.sync(this) } catch (_: Exception) {}
         stopSelf()   // onDestroy tears down the receiver, pipeline, and wake lock
     }
 
@@ -922,7 +922,7 @@ class AndroidAutoService : Service() {
         watchdogHandler.removeCallbacksAndMessages(null)
         try { TripAutoLog.sync(this) } catch (_: Exception) {}
         try { SpeedVolume.sync(this) } catch (_: Exception) {}
-        try { WearBridge.sync(this) } catch (_: Exception) {}
+        try { RideSession.sync(this) } catch (_: Exception) {}
         try { mediaButtons?.stop() } catch (_: Exception) {}
         mediaButtons = null
         try { receiver?.stop() } catch (_: Exception) {}

@@ -24,14 +24,14 @@ android {
         applicationId = "app.ridepasca"   // RidePasca: own id, installs next to RideScreen
         minSdk = 29
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         // Fork builds: CI passes -PversionSuffix (e.g. "-zontes2" for a release, "-dev" otherwise) so
         // the About screen and the log's [BUILD] line tell which fork build is installed.
         // RideScreen AA: CI passes -PappVersion (from the release tag, e.g. "1", "1.1") and
         // -PversionSuffix ("" for a release, "-dev" otherwise). Shown as "v<versionName>".
         // 2.7 pre-release: hardcoded because the CI only versions release/v* and tags (prerelease/* normally gets
         // "1-dev.<run>"). Restore the -P versioning (see release/v2.6.1) for the final 2.7.
-        versionName = "0.5"
+        versionName = "0.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -146,12 +146,8 @@ dependencies {
     implementation(libs.media3.transformer)
     implementation(libs.media3.effect)
     implementation(libs.media3.common)
-    // Wear OS companion link (module :wear).
-    implementation(libs.play.services.wearable)
     // Compile-time OkHttp for MapLibre cellular pin (MapLibre brings it as runtime only).
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    // v2.3 passenger mode: phone-to-phone over Bluetooth (PaxLink).
-    implementation("com.google.android.gms:play-services-nearby:19.3.0")
     // Donations in the Play build (Google Play Billing; Play requires Billing Library 8+).
     "playImplementation"("com.android.billingclient:billing:8.0.0")
     testImplementation(libs.junit)

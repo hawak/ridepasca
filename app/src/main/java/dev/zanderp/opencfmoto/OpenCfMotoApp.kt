@@ -30,7 +30,6 @@ class OpenCfMotoApp : Application() {
         RideThemeStore.install(this)
         AppVisibility.init(this)
         // Throwable: a failure while loading the group classes is an Error, and it must never keep the app from opening.
-        try { GroupRide.init(this) } catch (e: Throwable) { LogBus.log("[GROUP] init failed: $e") }
         CrashGuard.hydrateLogBus(this)
         TriggerTrace.init(this)
         DiskLog.init(this)
@@ -39,8 +38,6 @@ class OpenCfMotoApp : Application() {
             TurnHaptics.load(this)
             NavFeed.load(this)
             RideStop.install()
-            // Watch: make sure it has the current bike photo (no-op if already sent).
-            WearBikePhoto.push(this)
         } catch (_: Exception) {
         }
         // After hydrate so Share Logs still show prior crash, then stamp this process build.
