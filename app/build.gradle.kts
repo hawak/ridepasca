@@ -96,7 +96,18 @@ android {
         }
     }
 
+    // RidePasca release key: kept OUTSIDE the repo in ~/.ridepasca/keystore.properties
+    // (storeFile, storePassword, keyAlias, keyPassword). Without it, release falls back to the debug key.
+    val rpKeyFile = file("${System.getProperty("user.home")}/.ridepasca/keystore.properties")
+    val rpKeyProps: Map<String, String> = if (!rpKeyFile.exists()) emptyMap() else
+        rpKeyFile.readLines().mapNotNull { l -> l.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0].trim() to it[1].trim() } }.toMap()
     signingConfigs {
+        if (rpKeyProps.containsKey("storeFile")) create("ridepasca") {
+            storeFile = file(rpKeyProps.getValue("storeFile"))
+            storePassword = rpKeyProps.getValue("storePassword")
+            keyAlias = rpKeyProps.getValue("keyAlias")
+            keyPassword = rpKeyProps.getValue("keyPassword")
+        }
         create("debugRelease") {
             storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
             storePassword = "android"
@@ -110,7 +121,7 @@ android {
             isMinifyEnabled = slimApk
             isShrinkResources = slimApk
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debugRelease")
+            signingConfig = signingConfigs.findByName("ridepasca") ?: signingConfigs.getByName("debugRelease")
         }
     }
     compileOptions {
