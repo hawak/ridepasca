@@ -15,7 +15,7 @@
     <string name="supported_bikes_full">Naked:  125NK · 450NK · 675NK · 800NK · 800NK Advanced · 800NK Sport · 800NK (US CRCP)\nSportive:  300SR · 450SR · 450SR‑S · 450SR TC · 500SR VOOM · 675SR · 675SR‑R\nTouring / Adventure:  450MT · 700MT · 700MT Adventure · 800MT‑X · 800MT Explore · 800MT Explore GT · 1000 MT‑X\nCruiser:  450CL‑C · CL‑C450\nScooter:  150SC\nATV / SSV (TFT):  CFORCE 800 · CFORCE 850 Touring · CFORCE 1000 · CFORCE 1000 Touring · GOES Terrox 1000 / Gladiator G3 1000\nAltre:  U10 Pro (se il cruscotto offre il QR)</string>
     <string name="supported_bikes_unlikely_title">Di solito senza QR di proiezione</string>
     <string name="supported_bikes_unlikely">800MT Sport · 800MT Touring · 450SR World Champion Edition · 700CL‑X (Adventure / Heritage / Sport) · PAPIO — a meno che la tua unità mostri comunque il QR.</string>
-    <string name="supported_bikes_footer">Elenco originale di OpenCfMoto: github.com/zanderp/open-cfmoto → docs/SUPPORTED-BIKES.md. Segnalazioni e nuove moto per RidePasca: github.com/mgb1982/ridescreen-aa/issues</string>
+    <string name="supported_bikes_footer">Elenco originale di OpenCfMoto: github.com/zanderp/open-cfmoto → docs/SUPPORTED-BIKES.md. Segnalazioni e nuove moto per RidePasca: github.com/hawak/ridepasca/issues</string>
     <string name="about_about">Informazioni</string>
     <string name="about_wireless_android_auto_for_carbit_easyconnect_das">Android Auto wireless per cruscotti Carbit / EasyConnect (CFMoto MotoPlay e simili).</string>
     <string name="about_community_support">Comunità e supporto</string>
