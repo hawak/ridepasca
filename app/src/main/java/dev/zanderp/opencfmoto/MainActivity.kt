@@ -886,6 +886,7 @@ class MainActivity : AppCompatActivity() {
 
         // What Connect shows on the dash: Android Auto or the app's own map. Kept between launches.
         val modeGroup = findViewById<com.google.android.material.button.MaterialButtonToggleGroup>(R.id.connect_mode_group)
+        modeGroup.visibility = View.GONE   // RidePasca: Android Auto only (no own map)
         modeGroup.check(if (ConnectMode.load(this) == ConnectMode.MAP) R.id.connect_mode_map else R.id.connect_mode_aa)
         modeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener

@@ -437,7 +437,7 @@
     <string name="controls_dash_wifi_buttons">Stuurknoppen via wifi (bèta)</string>
     <string name="controls_dash_wifi_buttons_desc">Voor dashboards die de stuurknoppen via de projectie-wifi sturen in plaats van via Bluetooth (we denken de Zontes 368-reeks). Muziek en volume altijd; pijlen, OK, terug en assistent alleen als de knoppen Android Auto bedienen. Standaard uit: zet het alleen aan als je knoppen niets doen, en stuur ons je logs.</string>
 
-    <string name="app_name">RideScreen AA</string>
+    <string name="app_name">RidePasca</string>
     <string name="buttons_bt_status_placeholder">Bluetooth: …</string>
     <string name="buttons_teach_handlebar">Mijn stuur leren…</string>
     <string name="buttons_remote_pad">Bluetooth-afstandsbediening</string>

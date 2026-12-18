@@ -4,6 +4,11 @@ plugins {
 
 android {
     namespace = "dev.zanderp.opencfmoto"
+
+    // RidePasca: Italian and English only (the other RideScreen translations are dropped from the APK).
+    androidResources {
+        localeFilters += listOf("en", "it")
+    }
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -16,17 +21,17 @@ android {
     val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
 
     defaultConfig {
-        applicationId = "dev.zanderp.opencfmoto"
+        applicationId = "app.ridepasca"   // RidePasca: own id, installs next to RideScreen
         minSdk = 29
         targetSdk = 36
-        versionCode = 97
+        versionCode = 1
         // Fork builds: CI passes -PversionSuffix (e.g. "-zontes2" for a release, "-dev" otherwise) so
         // the About screen and the log's [BUILD] line tell which fork build is installed.
         // RideScreen AA: CI passes -PappVersion (from the release tag, e.g. "1", "1.1") and
         // -PversionSuffix ("" for a release, "-dev" otherwise). Shown as "v<versionName>".
         // 2.7 pre-release: hardcoded because the CI only versions release/v* and tags (prerelease/* normally gets
         // "1-dev.<run>"). Restore the -P versioning (see release/v2.6.1) for the final 2.7.
-        versionName = "3.0-voge-clips1"
+        versionName = "0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

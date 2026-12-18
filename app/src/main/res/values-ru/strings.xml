@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RideScreen AA</string>
+    <string name="app_name">RidePasca</string>
     <string name="about_copyright">© 2026 Alexandru</string>
     <string name="about_copyright_body">Поддерживается Александром (zanderp). Свободное программное обеспечение под лицензией GNU AGPL v3 или более поздней версии. Полный текст авторских прав и сведения об атрибуции см. в файлах LICENSE и NOTICE в репозитории.</string>
     <string name="about_license_body">Ты можешь использовать, изучать, распространять и изменять это приложение на условиях AGPL. Если ты распространяешь изменённую версию, в том числе как сетевую службу, необходимо предоставить полный соответствующий исходный код на тех же условиях лицензии.</string>

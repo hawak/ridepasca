@@ -21,8 +21,9 @@ enum class ConnectMode(val stored: String) {
         /** Anything unknown (or never chosen) is Android Auto: an update must not change what Connect does. */
         fun fromStored(value: String?): ConnectMode = entries.firstOrNull { it.stored == value } ?: ANDROID_AUTO
 
-        fun load(context: Context): ConnectMode =
-            fromStored(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null))
+        /** RidePasca: no own map, Connect always puts Android Auto on the dash. */
+        @Suppress("UNUSED_PARAMETER")
+        fun load(context: Context): ConnectMode = ANDROID_AUTO
 
         fun save(context: Context, mode: ConnectMode) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, mode.stored).apply()
