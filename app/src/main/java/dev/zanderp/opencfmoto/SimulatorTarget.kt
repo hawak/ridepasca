@@ -21,6 +21,7 @@ object SimulatorTarget {
 
     /** The simulator's IPv4 text, or null when off (always null in release builds). */
     fun ip(ctx: Context): String? {
+        if (BuildConfig.SIM_IP.isNotEmpty()) return BuildConfig.SIM_IP
         if (!BuildConfig.DEBUG) return null
         return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_IP, null)?.trim()?.takeIf { it.isNotEmpty() }

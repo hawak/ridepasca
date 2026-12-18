@@ -47,7 +47,7 @@ object DvrLive {
 
     /** DVR address: 192.72.1.1, or (debug) a PC running scripts/fake_voge_dvr.py. */
     fun host(ctx: Context): String =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_HOST, null) ?: DEFAULT_HOST
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_HOST, null) ?: BuildConfig.SIM_IP.ifEmpty { DEFAULT_HOST }
 
     fun setHost(ctx: Context, host: String?) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {

@@ -65,6 +65,10 @@ android {
         val buildTag = ((project.findProperty("buildTag") as String?) ?: "").filter { it.isLetterOrDigit() || it in "._-" }
         buildConfigField("String", "BUILD_TAG", "\"$buildTag\"")
         buildConfigField("String", "GIT_HASH", "\"${gitHash.get()}\"")
+        // Test-only: -PsimIp=<PC ip> bakes the dash/DVR simulators into a build (release included,
+        // where run-as can't set them). Empty in every real build, so the simulator stays off.
+        val simIp = (project.findProperty("simIp") as String?)?.trim().orEmpty()
+        buildConfigField("String", "SIM_IP", "\"$simIp\"")
 
     }
 
