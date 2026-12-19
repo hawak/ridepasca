@@ -718,12 +718,15 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
                 // fast path and fire ×2 immediately. Otherwise let the time-window detector decide,
                 // so dashes that send two separate ~1-step writes still register a double-tap.
                 val forceDouble = kotlin.math.abs(jump) >= DOUBLE_TAP_STEPS
-                // Volume UP = backward (previous item), DOWN = forward (next item) — same semantics as
-                // the 800MT's ◀/▶ track keys, so both layouts drive the same gestures.
-                val single = if (up) ButtonGesture.NAV_BACK else ButtonGesture.NAV_FWD
-                val double = if (up) ButtonGesture.NAV_BACK_DOUBLE else ButtonGesture.NAV_FWD_DOUBLE
                 log("[BTN] volume $dir ($pinnedVolume→$now, jump=$jump)${if (forceDouble) " ×2" else ""} · ${mediaOutputs()}")
-                detectDoubleTap(single, double, forceDouble)
+                // RidePasca: on the Voge the only volume keys are a handlebar remote's + / −, whose ◀ ▶
+                // already turn the knob. So + / − are the zone arrows the knob can't do: + = D-pad left
+                // (into Android Auto's side rail), − = D-pad right (back to the cards / map).
+                if (ButtonMode.isControlAa(context)) {
+                    val action = if (up) ButtonAction.DPAD_LEFT else ButtonAction.DPAD_RIGHT
+                    log("[BTN] volume ${if (up) "+" else "−"} → ${action.label}")
+                    perform(action)
+                }
             }
         }
         try {

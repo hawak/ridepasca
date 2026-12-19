@@ -56,6 +56,10 @@ object RemotePad {
         if (event.repeatCount > 0 && event.action == KeyEvent.ACTION_DOWN) return true
         // A taught key wins, even for the arrows; untaught arrows stay plain D-pad moves.
         val custom = loadMap(ctx)[event.keyCode]
+        // RidePasca: a media remote's transport / volume keys (BT009 and the like) go to the media session,
+        // exactly as when the app is in the background, so a double "back" opens the DVR cameras and the
+        // keys behave the same whether or not a RidePasca screen is on the phone.
+        if (custom == null && isMediaRemoteKey(event.keyCode) && MediaButtonBridge.instance != null) return false
         val action = if (custom == null) keyboardAction(event) ?: dpadAction(event.keyCode) ?: mediaRemoteAction(event) else null
         val gesture = custom ?: if (action == null) defaultGesture(event.keyCode) ?: mediaRemoteGesture(event) else null
         if (action == null && gesture == null) return false
@@ -180,6 +184,14 @@ object RemotePad {
         KeyEvent.KEYCODE_BUTTON_X,
         KeyEvent.KEYCODE_HOME -> ButtonGesture.SELECT_LONG
         else -> null
+    }
+
+    private fun isMediaRemoteKey(code: Int): Boolean = when (code) {
+        KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_REWIND,
+        KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY,
+        KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK,
+        KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN -> true
+        else -> false
     }
 
     fun isExternalPad(event: KeyEvent): Boolean {

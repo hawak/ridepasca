@@ -70,8 +70,8 @@ enum class ButtonGesture(
     NAV_BACK_LONG("navBackLong", "Backward (hold)  ◀", "press and hold ◀ (track-key dashes only)", ButtonAction.NONE),
     NAV_FWD_LONG("navFwdLong", "Forward (hold)  ▶", "press and hold ▶ (track-key dashes only)", ButtonAction.NONE),
     SELECT_LONG("selectLong", "Select (hold)  Enter / ★", "press and hold the OK / ★ button", ButtonAction.HOME),
-    NAV_BACK_DOUBLE("navBackDouble", "Backward ×2", "double-tap backward within a short window", ButtonAction.DPAD_LEFT),
-    NAV_FWD_DOUBLE("navFwdDouble", "Forward ×2", "double-tap forward within a short window", ButtonAction.DPAD_RIGHT),
+    NAV_BACK_DOUBLE("navBackDouble", "Backward ×2", "double-tap backward within a short window", ButtonAction.DVR_CAMERA),
+    NAV_FWD_DOUBLE("navFwdDouble", "Forward ×2", "double-tap forward within a short window", ButtonAction.HOME),
     SELECT_DOUBLE("selectDouble", "Select ×2", "double-tap the OK / ★ button", ButtonAction.BACK),
 }
 
@@ -83,7 +83,7 @@ object ButtonMap {
     private const val PREF = "button_map"
     private const val KEY_DEFAULTS_VER = "defaults_ver"
     /** Bumped when shipping new [ButtonGesture.default] values — migrates riders still on old defaults. */
-    private const val DEFAULTS_VER = 8
+    private const val DEFAULTS_VER = 9
 
     fun get(context: Context, gesture: ButtonGesture): ButtonAction {
         ensureDefaultsMigrated(context)
@@ -139,6 +139,11 @@ object ButtonMap {
         // v7 briefly shipped ×2 → ↑/↓; undo so defaults stay ←/→.
         clearIfStored(context, ButtonGesture.NAV_BACK_DOUBLE, ButtonAction.DPAD_UP)
         clearIfStored(context, ButtonGesture.NAV_FWD_DOUBLE, ButtonAction.DPAD_DOWN)
+        // v9 (RidePasca): Forward ×2 → Home (was D-pad right). Media remotes such as the BT009 send
+        // DOWN+UP together, so "hold OK for Home" never fires; the knob already covers D-pad right.
+        clearIfStored(context, ButtonGesture.NAV_FWD_DOUBLE, ButtonAction.DPAD_RIGHT)
+        // v9 (RidePasca): Backward ×2 → DVR cameras on / off (was D-pad left).
+        clearIfStored(context, ButtonGesture.NAV_BACK_DOUBLE, ButtonAction.DPAD_LEFT)
         p.edit().putInt(KEY_DEFAULTS_VER, DEFAULTS_VER).apply()
     }
 

@@ -171,6 +171,16 @@ class HudViewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_hud_view)
+        // RidePasca: on a narrow phone (the Fold's cover screen) the Android Auto / Dashboard / Mirror selector was
+        // squeezed into a sliver next to the title. Give it its own full-width row under the top bar.
+        run {
+            val group = findViewById<View>(R.id.hud_mode_group)
+            val root = findViewById<LinearLayout>(R.id.hud_root)
+            (group.parent as? android.view.ViewGroup)?.removeView(group)
+            val m = (8 * resources.displayMetrics.density).toInt()
+            root.addView(group, 1, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { setMargins(m, 0, m, 0) })
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         surface = findViewById(R.id.hud_surface)
