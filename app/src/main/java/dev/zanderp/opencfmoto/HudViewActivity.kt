@@ -266,6 +266,8 @@ class HudViewActivity : AppCompatActivity() {
         // RidePasca has no map of its own (removed in 0.3): hide the Map mode and its preview button.
         findViewById<View>(R.id.hud_mode_map).visibility = View.GONE
         findViewById<View>(R.id.hud_offline_map).visibility = View.GONE
+        // Mirror (phone screen on the dash) crops a portrait phone to a band and can't be driven by the remote: hidden.
+        findViewById<View>(R.id.hud_mode_mirror).visibility = View.GONE
         padHandle.setOnClickListener { padOpen = !padOpen; applyPad() }
         modeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked || syncingMode) return@addOnButtonCheckedListener
