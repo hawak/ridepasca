@@ -95,14 +95,18 @@ object RidePascaHome {
         }
         grid.addView(row(
             tile("🎥", R.string.rp_tile_dashcam, R.string.rp_tile_dashcam_sub) { DvrMenu.show(a) },
+            // The on-screen pad ("Vista del cruscotto"): drives Android Auto from the phone with no remote.
+            tile("🕹️", R.string.rp_tile_pad, R.string.rp_tile_pad_sub) { HudViewActivity.start(a, openControls = true) },
+        ))
+        grid.addView(row(
             tile("🎮", R.string.rp_tile_remote, R.string.rp_tile_remote_sub) {
                 a.startActivity(Intent(a, ControlsActivity::class.java).putExtra(SettingsSection.EXTRA, SettingsSection.HANDLEBAR.key))
             },
-        ))
-        grid.addView(row(
             tile("⚙️", R.string.rp_tile_settings, R.string.rp_tile_settings_sub) {
                 a.startActivity(Intent(a, SettingsHubActivity::class.java))
             },
+        ))
+        grid.addView(row(
             tile("❓", R.string.rp_tile_help, R.string.rp_tile_help_sub) { onHelp() },
         ))
         return grid

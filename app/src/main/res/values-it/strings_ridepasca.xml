@@ -10,4 +10,6 @@
     <string name="rp_tile_help_sub">Log, segnala un problema, crediti</string>
     <string name="rp_phone_hotspot_unsupported">Questo cruscotto chiede l\'hotspot del telefono (Zontes e altri cruscotti Carbit): RidePasca non lo supporta.</string>
     <string name="dvr_clips_http_error">Il DVR è collegato ma non ha dato l\'elenco dei filmati. Riprova tra qualche secondo; se continua, manda i log da Aiuto e info.</string>
+    <string name="rp_tile_pad">Pad</string>
+    <string name="rp_tile_pad_sub">Comanda Android Auto dal telefono, senza telecomando</string>
 </resources>

@@ -200,6 +200,14 @@ class HudViewActivity : AppCompatActivity() {
             v.setPadding(baseLeftPad + bars.left, baseTopPad + bars.top, baseRightPad + bars.right, v.paddingBottom)
             insets
         }
+        // RidePasca: keep the pad's last row (Back / Home / Voice) above Android's navigation bar.
+        val baseBottomPad = controlsPanel.paddingBottom
+        val baseCtlRightPad = controlsPanel.paddingRight
+        ViewCompat.setOnApplyWindowInsetsListener(controlsPanel) { v, insets ->
+            val bars = insets.getInsets(SafeInsets.BARS or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(v.paddingLeft, v.paddingTop, baseCtlRightPad + bars.right, baseBottomPad + bars.bottom)
+            insets
+        }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (fullscreen) setFullscreen(false) else finish()
@@ -245,6 +253,9 @@ class HudViewActivity : AppCompatActivity() {
             )
         }
         findViewById<View>(R.id.hud_offline_map).setOnClickListener { onModePicked(R.id.hud_mode_map) }
+        // RidePasca has no map of its own (removed in 0.3): hide the Map mode and its preview button.
+        findViewById<View>(R.id.hud_mode_map).visibility = View.GONE
+        findViewById<View>(R.id.hud_offline_map).visibility = View.GONE
         padHandle.setOnClickListener { padOpen = !padOpen; applyPad() }
         modeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked || syncingMode) return@addOnButtonCheckedListener
