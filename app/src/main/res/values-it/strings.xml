@@ -288,7 +288,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Una configurazione da fare una volta, perché Android Auto possa proiettare sul cruscotto della moto, più opzioni di schermo e batteria.</string>
     <string name="setup_get_started">Per iniziare</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto fa girare Maps/Waze. RidePasca ritrasmette il suo schermo alla moto.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto fa girare Google Maps e le altre sue app. RidePasca ritrasmette il suo schermo alla moto.</string>
     <string name="setup_open_android_auto">Apri Android Auto</string>
     <string name="setup_install_android_auto">Installa Android Auto</string>
     <string name="setup_2_permissions">2. Permessi</string>
@@ -696,7 +696,7 @@
     <string name="crash_dialog_dismiss">Ignora</string>
     <string name="buttons_overlay_settings_hint">Apri Impostazioni → App → RidePasca → Mostra sopra altre app</string>
     <string name="dep_aa_title">Google Android Auto</string>
-    <string name="dep_aa_detail">Necessaria per proiettare Maps / Waze sul cruscotto. Installala dal Play Store.</string>
+    <string name="dep_aa_detail">Necessaria per proiettare Google Maps e le altre app di Android Auto sul cruscotto. Installala dal Play Store.</string>
     <string name="dep_gms_title">Google Play services</string>
     <string name="dep_gms_detail">Android Auto richiede Play services su questo telefono. Installali o aggiornali dal Play Store.</string>
     <string name="dep_perms_title">Autorizzazioni dell\'app</string>

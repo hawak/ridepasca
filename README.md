@@ -10,7 +10,7 @@
 
 ## Cos'è
 
-**RidePasca** porta **Android Auto** (Google Maps, Waze, musica, Assistente) sul cruscotto delle moto **Voge** con schermo Carbit/EasyConn, quello che mostra un QR per collegare il telefono. Va via Wi‑Fi, senza cavi, da un telefono Android.
+**RidePasca** porta **Android Auto** (Google Maps e le altre app di Android Auto: navigatore, musica, chiamate, Assistente) sul cruscotto delle moto **Voge** con schermo Carbit/EasyConn, quello che mostra un QR per collegare il telefono. Va via Wi‑Fi, senza cavi, da un telefono Android.
 
 Provata su **Voge SR450X** (canale Carbit 37504).
 

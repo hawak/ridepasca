@@ -288,7 +288,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">A one-time setup so Android Auto can project to your bike\'s dash, plus display and battery options.</string>
     <string name="setup_get_started">Get started</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto runs Maps/Waze. RidePasca relays its screen to the bike.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto runs Google Maps and its other apps. RidePasca relays its screen to the bike.</string>
     <string name="setup_open_android_auto">Open Android Auto</string>
     <string name="setup_install_android_auto">Install Android Auto</string>
     <string name="setup_2_permissions">2. Permissions</string>
@@ -710,7 +710,7 @@
     <string name="buttons_overlay_settings_hint">Open Settings → Apps → RidePasca → Display over other apps</string>
     <!-- DependencyPrompt -->
     <string name="dep_aa_title">Google Android Auto</string>
-    <string name="dep_aa_detail">Required to project Maps / Waze to the dash. Install it from the Play Store.</string>
+    <string name="dep_aa_detail">Required to project Google Maps and the other Android Auto apps to the dash. Install it from the Play Store.</string>
     <string name="dep_gms_title">Google Play services</string>
     <string name="dep_gms_detail">Android Auto needs Play services on this phone. Install or update them from the Play Store.</string>
     <string name="dep_perms_title">App permissions</string>
