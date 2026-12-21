@@ -30,6 +30,8 @@ class AboutActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.about_version).text =
             "Version ${BuildConfig.VERSION_NAME}  ·  build ${BuildConfig.VERSION_CODE}"
+        // Hidden test menu (dash / DVR simulator on a PC): 7 quick taps on the version.
+        SimulatorMenu.armSecretTaps(this, findViewById(R.id.about_version))
 
         findViewById<MaterialButton>(R.id.btn_about_website).setOnClickListener {
             openUrl(URL_WEBSITE)

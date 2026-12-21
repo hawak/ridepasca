@@ -4,14 +4,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- v2.3: suggest today's appointments as one-tap destinations (only read when the rider allows it). -->
-    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <!-- Android 17 local network protection: talking to the dash on its own Wi‑Fi (192.168.x.x). -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -34,15 +31,12 @@
         android:usesPermissionFlags="neverForLocation" />
     <uses-permission
         android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- v2.3 passenger mode (Nearby Connections between two RideScreen phones). -->
-    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <!-- Streams the phone/helmet mic to Android Auto so the Assistant can hear you (voice
          destination entry). Optional: only used when you tap the Voice control. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- BLE wake-up is dormant/optional, so don't block installs on devices without BLE. -->
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
@@ -51,9 +45,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-    <!-- Trip video: find the clips filmed during a ride (Ray-Ban Meta imports, action cams). -->
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
@@ -253,10 +244,6 @@
             android:name=".DashcamImportService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-        <service
-            android:name=".ProjectionService"
-            android:exported="false"
-            android:foregroundServiceType="mediaProjection" />
         <service
             android:name=".AndroidAutoService"
             android:exported="false"

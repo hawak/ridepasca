@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GitHub build only: the crash detector texts your emergency contacts. Google Play forbids
-     SEND_SMS for apps that aren't the default SMS handler, so the Play build alarms only. -->
+<!-- RidePasca 0.6.4: no SEND_SMS (crash detector / arrival SMS are not in this app). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.SEND_SMS" />
-    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!-- GitHub build only (Play restricts accessibility): external keyboard / remote keys reach
          RideScreen even when Android Auto's projection window holds the keyboard focus. -->

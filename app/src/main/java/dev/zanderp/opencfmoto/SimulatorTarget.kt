@@ -8,30 +8,40 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 
 /**
- * Debug builds only: link to a PC running `scripts/fake_voge_dash.py` instead of a real dash.
+ * Test only: link to a PC running `scripts/fake_voge_dash.py` instead of a real dash.
  *
  * When an IP is set, Connect skips the bike QR / BLE / Wi‑Fi join entirely: the phone stays on the
  * normal Wi‑Fi it shares with the PC, opens its usual 10920‑10922 servers on its Wi‑Fi address and
  * sends MDNS_RESPOND to <ip>:10930. The simulator answers and dials back exactly like the dash.
- * Release builds always see "off" ([ip] returns null), whatever is stored.
+ * Off unless switched on from the hidden menu ([SimulatorMenu]); the home then says SIMULATORE.
  */
 object SimulatorTarget {
     private const val PREFS = "debug_simulator"
     private const val KEY_IP = "ip"
 
-    /** The simulator's IPv4 text, or null when off (always null in release builds). */
+    private const val KEY_LAST_IP = "last_ip"
+
+    /**
+     * The simulator's IPv4 text, or null when off. Any build: switched on from the hidden menu
+     * (7 taps on the version under the logo, [SimulatorMenu]) or baked in with -PsimIp.
+     */
     fun ip(ctx: Context): String? {
         if (BuildConfig.SIM_IP.isNotEmpty()) return BuildConfig.SIM_IP
-        if (!BuildConfig.DEBUG) return null
         return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_IP, null)?.trim()?.takeIf { it.isNotEmpty() }
     }
 
     fun set(ctx: Context, ip: String?) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_IP, ip?.trim()?.takeIf { it.isNotEmpty() })
-            .apply()
+        val v = ip?.trim()?.takeIf { it.isNotEmpty() }
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
+            putString(KEY_IP, v)
+            if (v != null) putString(KEY_LAST_IP, v)
+        }.apply()
     }
+
+    /** The PC address used last time (to prefill the hidden menu). */
+    fun lastIp(ctx: Context): String? =
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LAST_IP, null)
 
     /** True for a dotted IPv4 literal (no DNS lookups on the main thread). */
     fun isValidIp(text: String): Boolean {

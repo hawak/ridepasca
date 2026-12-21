@@ -7,4 +7,9 @@
     <string name="simulator_use">Usa</string>
     <string name="simulator_off">Spegni</string>
     <string name="simulator_bad_ip">Indirizzo IPv4 non valido</string>
+    <string name="simulator_menu_title">Simulatore (solo prove)</string>
+    <string name="simulator_menu_message">Scrivi l\'IP del PC dove girano il finto cruscotto e la finta dashcam. Telefono e PC sulla stessa rete Wi-Fi. Finché è acceso, Collega e la dashcam vanno al PC e non alla moto: spegnilo prima di andare in moto.\n\nIP Wi-Fi di questo telefono: %1$s</string>
+    <string name="simulator_menu_on_toast">Simulatore acceso</string>
+    <string name="simulator_menu_off_toast">Simulatore spento: si torna alla moto</string>
+    <string name="simulator_badge">SIMULATORE · %1$s</string>
 </resources>

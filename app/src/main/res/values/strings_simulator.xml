@@ -8,4 +8,9 @@
     <string name="simulator_use">Use</string>
     <string name="simulator_off">Turn off</string>
     <string name="simulator_bad_ip">Not a valid IPv4 address</string>
+    <string name="simulator_menu_title">Simulator (testing only)</string>
+    <string name="simulator_menu_message">Enter the IP of the PC running the fake dash and fake dashcam. Phone and PC on the same Wi-Fi. While it is on, Connect and the dashcam go to the PC, not the bike: turn it off before riding.\n\nThis phone\'s Wi-Fi IP: %1$s</string>
+    <string name="simulator_menu_on_toast">Simulator on</string>
+    <string name="simulator_menu_off_toast">Simulator off: back to the bike</string>
+    <string name="simulator_badge">SIMULATOR · %1$s</string>
 </resources>

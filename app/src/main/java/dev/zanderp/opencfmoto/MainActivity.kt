@@ -1100,6 +1100,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         Support.onResume(this)
+        // Red "SIMULATORE" under the logo while the hidden test menu points Connect at a PC.
+        SimulatorMenu.refreshBadge(this, findViewById(R.id.brand_version))
         // The parking widget has no periodic refresh: redraw it (distance from here) whenever the app opens.
         try { ParkingWidget.updateAll(this) } catch (_: Exception) {}
         // "Mirror" is picked on the Cuadro screen, which closes and hands the tap over to this Activity.
@@ -1112,7 +1114,7 @@ class MainActivity : AppCompatActivity() {
         // Mirror ended while we were away (Stop, bike gone for 20 min, a crash): never leave the phone stuck in landscape.
         if (ProjectionHolder.projection == null) MirrorOrientationLock.clear(this)
         try { AndroidAutoService.regainForegroundTypes(this) } catch (_: Exception) {}
-        try { BackgroundLocationAsk.maybeAsk(this) } catch (_: Exception) {}
+        // RidePasca: no trips, so no "allow location all the time" prompt (no background location).
         renderQuickDestinations()
         renderDashCard(redrawPreview = true)
         renderGroupCard()
@@ -2533,6 +2535,8 @@ class MainActivity : AppCompatActivity() {
      * otherwise start mirror flow (consent then connect).
      */
     private fun onMirrorPressed() {
+        // RidePasca 0.6.4: Mirror is gone (no screen-capture permission any more).
+        if (true) { log("→ Mirror: not available in RidePasca"); return }
         // parsec82 TRK 702 X (2026-07-30): tapping Mirror again while frames were still flowing
         // tore down a live PXC session (freeze → second tap recovery). Ignore duplicate taps
         // when mirroring and we sent a frame recently; allow retry when stalled/frozen.
