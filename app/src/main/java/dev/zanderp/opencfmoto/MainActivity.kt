@@ -1061,12 +1061,25 @@ class MainActivity : AppCompatActivity() {
                 if (!maybeAskNearbyUpfront() && !maybeAskXiaomiAutostart() && !WhatsNew.maybeShow(this)) TelemetryNotice.maybeShow(this)
             }
             maybeResumeFromParked(intent)
+            maybeRestartBikeBack(intent)
             maybeStartFromBtTrigger(intent)
             maybeStartFromWidget(intent)
         } catch (e: Exception) {
             log("startup failed (UI still up): $e")
             CrashGuard.persistSession(this)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // RidePasca 0.6.5: with the app on screen, "bike back" restarts the link right here — no
+        // background activity launch (Android blocked it without "display over other apps", 22 Dec log).
+        bikeBackHandler = { runOnUiThread { maybeRestartBikeBack(Intent().putExtra(EXTRA_BIKE_BACK, true)) } }
+    }
+
+    override fun onStop() {
+        bikeBackHandler = null
+        super.onStop()
     }
 
     override fun onPause() {
@@ -1083,6 +1096,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         maybeResumeFromParked(intent)
+        maybeRestartBikeBack(intent)
         maybeStartFromBtTrigger(intent)
         maybeStartFromWidget(intent)
         if (intent.getBooleanExtra(EXTRA_RECONNECT, false)) {
@@ -1211,6 +1225,28 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, R.string.widget_connect_starting, Toast.LENGTH_SHORT).show()
         ensureLocationPermission()
         startConnect(saved)
+    }
+
+    /**
+     * RidePasca 0.6.5: the bike was switched off and on again (its Bluetooth is back) while the link was
+     * down. Same as tapping Stop and then Connect, which always worked in the field (22 Dec 2026 log).
+     */
+    private fun maybeRestartBikeBack(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_BIKE_BACK, false) != true) return
+        intent.removeExtra(EXTRA_BIKE_BACK)
+        BtConnectTrigger.clearNotification(this)
+        if (ConnectionState.phase == Phase.STREAMING) { log("→ bike back: already projecting — nothing to do"); return }
+        // 24 Dec crash: the app had just started a fresh Connect on launch; stopping it 20 ms later, while
+        // Android was still starting the Android Auto service, made Android kill the app. A Connect that is
+        // already under way is what we want anyway.
+        if (ConnectionState.phase in setOf(Phase.STARTING_AA, Phase.AA_VIDEO_LIVE, Phase.JOINING_WIFI, Phase.PXC_CONNECTING) &&
+            !AndroidAutoService.isParked && BikeLink.connectAgeMs() < 20_000L
+        ) { log("→ bike back: a Connect is already under way — letting it run"); return }
+        if (BikeMemory.lastQr(this) == null) return
+        log("→ bike back (its Bluetooth reconnected): Stop + Connect")
+        autoConnectStarted = true
+        stopEverything()
+        connectBtn.postDelayed({ reconnectSavedBike() }, 2500)
     }
 
     /** Helmet remote / watch ACL → same one-tap Connect as a saved-QR tap. */
@@ -2842,6 +2878,9 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_START_GPX = "start_gpx"
         const val EXTRA_BT_TRIGGER = "bt_trigger"
+        const val EXTRA_BIKE_BACK = "bike_back"
+        /** Set while this Activity is visible: restarts the bike link in place (see onStart). */
+        @Volatile var bikeBackHandler: (() -> Unit)? = null
         const val EXTRA_WIDGET_CONNECT = "widget_connect"
         private const val CANCEL_LOCK_MS = 3_000L
         @Volatile private var connectStartedAt = 0L

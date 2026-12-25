@@ -41,7 +41,7 @@ object DvrPlayback {
 
     /** Play [file] on the dash, titled [title] (e.g. "FRONT 17/12 10:00"). */
     @Synchronized
-    fun play(ctx: Context, file: File, title: String): Result {
+    fun play(ctx: Context, file: File, title: String, rear: Boolean = false): Result {
         if (!DvrLive.available()) return Result.NO_DASH
         val app = ctx.applicationContext
         val v = speed(app)
@@ -52,7 +52,7 @@ object DvrPlayback {
         stopReq = false; paused = false; seekDeltaUs = 0
         active = true
         onChange?.invoke()
-        worker = Thread({ run(app, file, title) }, "dvr-play").also { it.start() }
+        worker = Thread({ run(app, file, title, rear) }, "dvr-play").also { it.start() }
         return Result.OK
     }
 
@@ -81,7 +81,7 @@ object DvrPlayback {
 
     private fun fmt(us: Long): String { val s = (us / 1_000_000).coerceAtLeast(0); return "%d:%02d".format(s / 60, s % 60) }
 
-    private fun run(ctx: Context, file: File, title: String) {
+    private fun run(ctx: Context, file: File, title: String, rear: Boolean) {
         val pipe = AaVideoBridge.pipeline
         var ex: MediaExtractor? = null
         var codec: MediaCodec? = null
@@ -99,6 +99,7 @@ object DvrPlayback {
             val surface = pipe.openCameraLayer(w, h) ?: run { log("[CLIPS] no camera layer (compositor not ready)"); return }
             layer = true
             pipe.setCameraLabel(title, ctx.getString(R.string.dvr_clip_label_loading, title))
+            pipe.setCameraMirror(rear && DvrLive.rearMirror(ctx))
             val c = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!)
             codec = c
             c.configure(fmt, surface, null, 0)

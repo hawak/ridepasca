@@ -38,4 +38,14 @@
     <string name="dvr_clips_moving">Recorded clips only with the bike stopped.</string>
     <string name="dvr_clips_bad_file">The copy on the phone is missing.</string>
     <string name="dvr_clip_label_loading">%1$s · loading…</string>
+    <string name="dvr_cam_rear_mirror_on">Rear camera as a mirror: YES (tap for no)</string>
+    <string name="dvr_cam_rear_mirror_off">Rear camera as a mirror: NO (tap for yes)</string>
+    <string name="dvr_cam_rear_mirror_on_toast">Rear camera like a mirror: a car passing on your left shows on the left</string>
+    <string name="dvr_cam_rear_mirror_off_toast">Rear camera as recorded (left and right swapped)</string>
+    <string name="dvr_wifi_item">Dash cam Wi-Fi: %1$s</string>
+    <string name="dvr_wifi_unset">not set</string>
+    <string name="dvr_wifi_title">Dash cam Wi-Fi</string>
+    <string name="dvr_wifi_message">While the bike is connected, if the dash cam is in range but the phone is not on its Wi-Fi, RidePasca asks Android for it (local only: mobile data stays on). The first time Android shows a list: tap the dash cam once, then it connects by itself.</string>
+    <string name="dvr_wifi_name_hint">Network name (e.g. wifi_camera_…)</string>
+    <string name="dvr_wifi_pwd_hint">Password</string>
 </resources>

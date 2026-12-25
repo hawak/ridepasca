@@ -199,7 +199,7 @@ class DvrClipsActivity : AppCompatActivity() {
     }
 
     private fun playOnDash(c: DvrClips.Clip, rear: Boolean, f: File) {
-        val msg = when (DvrPlayback.play(this, f, label(c, rear))) {
+        val msg = when (DvrPlayback.play(this, f, label(c, rear), rear)) {
             DvrPlayback.Result.OK -> R.string.dvr_clips_playing
             DvrPlayback.Result.NO_DASH -> R.string.dvr_clips_saved_no_dash
             DvrPlayback.Result.MOVING -> R.string.dvr_clips_moving

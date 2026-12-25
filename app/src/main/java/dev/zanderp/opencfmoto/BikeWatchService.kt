@@ -156,6 +156,8 @@ class BikeWatchService : Service() {
     private fun startProbe() {
         if (probeCb != null) return
         if (BikeMemory.winningTransport(this, ssid) == "P2P") return
+        // A Wi-Fi Direct bike: joining its hotspot here would make Connect use the hotspot too (no dash cam).
+        if (ssid.startsWith("DIRECT-", ignoreCase = true) && BikeMemory.lastQr(this)?.supportsP2p == true) return
         val psk = BikeMemory.lastQr(this)?.pwd
         if (psk.isNullOrBlank()) return
         val cm = getSystemService(android.net.ConnectivityManager::class.java) ?: return

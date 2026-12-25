@@ -38,4 +38,14 @@
     <string name="dvr_clips_moving">I filmati registrati si guardano solo a moto ferma.</string>
     <string name="dvr_clips_bad_file">La copia sul telefono non c\'è più.</string>
     <string name="dvr_clip_label_loading">%1$s · caricamento…</string>
+    <string name="dvr_cam_rear_mirror_on">Posteriore come specchietto: SÌ (tocca per no)</string>
+    <string name="dvr_cam_rear_mirror_off">Posteriore come specchietto: NO (tocca per sì)</string>
+    <string name="dvr_cam_rear_mirror_on_toast">Posteriore come uno specchietto: chi ti sorpassa a sinistra lo vedi a sinistra</string>
+    <string name="dvr_cam_rear_mirror_off_toast">Posteriore come la registra la telecamera (sinistra e destra invertite)</string>
+    <string name="dvr_wifi_item">Wi-Fi della dashcam: %1$s</string>
+    <string name="dvr_wifi_unset">non impostato</string>
+    <string name="dvr_wifi_title">Wi-Fi della dashcam</string>
+    <string name="dvr_wifi_message">Con la moto collegata, se la dashcam è vicina ma il telefono non è sul suo Wi-Fi, RidePasca lo chiede ad Android (rete solo locale: i dati mobili restano attivi). La prima volta compare l\'elenco di Android: tocca la dashcam una volta, poi si collega da solo.</string>
+    <string name="dvr_wifi_name_hint">Nome della rete (es. wifi_camera_…)</string>
+    <string name="dvr_wifi_pwd_hint">Password</string>
 </resources>

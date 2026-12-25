@@ -165,6 +165,22 @@ class AaCompositor(private val log: (String) -> Unit) {
     private var camLabelBmpH = 0
     private var camLabelForH = 0
 
+    // RidePasca 0.6.5: rear camera shown like a mirror (left-right flipped), and the time top-right.
+    @Volatile private var camMirror = false
+    private val camDrawMatrix = FloatArray(16)
+    private val flipX = FloatArray(16).also {
+        Matrix.setIdentityM(it, 0); Matrix.translateM(it, 0, 1f, 0f, 0f); Matrix.scaleM(it, 0, -1f, 1f, 1f)
+    }
+    private var clockTex = 0
+    private var clockShown: String? = null
+    private var clockForH = 0
+    private var clockBmpW = 0
+    private var clockBmpH = 0
+    private val clockFmt = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+
+    /** Left-right flip of the camera picture (the rear camera, so it reads like a mirror). */
+    fun setCameraMirror(on: Boolean) { camMirror = on }
+
     /** Corner label: [ready] once frames flow, [connecting] before. A new camera ([newPicture]) starts on black. */
     fun setCameraLabel(ready: String?, connecting: String?, newPicture: Boolean = true) {
         handler.post {
@@ -263,6 +279,51 @@ class AaCompositor(private val log: (String) -> Unit) {
         camPending = false
         drawCameraVideo(rx, ry, rw, rh)
         drawCameraLabel(rx, ry, rw, rh)
+        drawClock(rx, ry, rw, rh)
+    }
+
+    /** The phone's time, top-right of the usable area, same style as the camera label. */
+    private fun drawClock(rx: Int, ry: Int, rw: Int, rh: Int) {
+        if (canvasW <= 0 || canvasH <= 0 || rw <= 0 || rh <= 0) return
+        val text = clockFmt.format(java.util.Date())
+        ensureCardProg()
+        if (clockTex == 0) { val ids = IntArray(1); GLES20.glGenTextures(1, ids, 0); clockTex = ids[0] }
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, clockTex)
+        if (text != clockShown || clockForH != canvasH) {
+            val bmp = buildCameraLabel(text, canvasH) ?: return
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
+            clockBmpW = bmp.width; clockBmpH = bmp.height
+            bmp.recycle()
+            clockShown = text; clockForH = canvasH
+        }
+        val margin = maxOf(8, canvasH / 40)
+        val areaLeft = if (areaWpx > 0) areaX else 0
+        val areaW = if (areaWpx > 0) areaWpx else canvasW
+        val left = areaLeft + areaW - margin - clockBmpW
+        val top = (if (areaHpx > 0) areaY else 0) + margin
+        val glY = canvasH - top - clockBmpH
+        val sx = rw.toFloat() / canvasW
+        val sy = rh.toFloat() / canvasH
+        GLES20.glViewport(rx + (left * sx).toInt(), ry + (glY * sy).toInt(), maxOf(1, (clockBmpW * sx).toInt()), maxOf(1, (clockBmpH * sy).toInt()))
+        GLES20.glEnable(GLES20.GL_BLEND)
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+        GLES20.glUseProgram(cardProg)
+        cardQuad.position(0)
+        GLES20.glVertexAttribPointer(cardPos, 2, GLES20.GL_FLOAT, false, 16, cardQuad)
+        GLES20.glEnableVertexAttribArray(cardPos)
+        cardQuad.position(2)
+        GLES20.glVertexAttribPointer(cardTc, 2, GLES20.GL_FLOAT, false, 16, cardQuad)
+        GLES20.glEnableVertexAttribArray(cardTc)
+        GLES20.glUniform1i(cardSampler, 0)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisableVertexAttribArray(cardPos)
+        GLES20.glDisableVertexAttribArray(cardTc)
+        GLES20.glDisable(GLES20.GL_BLEND)
     }
 
     private fun drawCameraVideo(rx: Int, ry: Int, rw: Int, rh: Int) {
@@ -279,7 +340,9 @@ class AaCompositor(private val log: (String) -> Unit) {
         quad.position(2)
         GLES20.glVertexAttribPointer(aTexCoord, 2, GLES20.GL_FLOAT, false, 16, quad)
         GLES20.glEnableVertexAttribArray(aTexCoord)
-        GLES20.glUniformMatrix4fv(uTexMatrix, 1, false, camMatrix, 0)
+        if (camMirror) Matrix.multiplyMM(camDrawMatrix, 0, camMatrix, 0, flipX, 0)
+        else System.arraycopy(camMatrix, 0, camDrawMatrix, 0, 16)
+        GLES20.glUniformMatrix4fv(uTexMatrix, 1, false, camDrawMatrix, 0)
         GLES20.glUniform2f(uCrop, 1f, 1f)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, camTexId)

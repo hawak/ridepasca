@@ -12,4 +12,9 @@
     <string name="dvr_clips_http_error">The DVR is connected but did not give the clip list. Try again in a few seconds; if it keeps failing, send the logs from Help and info.</string>
     <string name="rp_tile_pad">Pad</string>
     <string name="rp_tile_pad_sub">Drive Android Auto from the phone, no remote needed</string>
+    <string name="rp_cam_title">Cameras</string>
+    <string name="rp_cam_off">Off: RidePasca doesn\'t connect to the dash cam</string>
+    <string name="rp_cam_idle">On: they connect once the bike is connected</string>
+    <string name="rp_cam_searching">Not connected: tap here to look for the dash cam</string>
+    <string name="rp_cam_connected">Connected ✓</string>
 </resources>

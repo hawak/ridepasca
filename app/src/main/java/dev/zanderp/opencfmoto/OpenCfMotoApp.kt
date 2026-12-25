@@ -21,6 +21,7 @@ class OpenCfMotoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        DvrWifi.init(this)
         try {
             LogBus.includeSecrets = AppSettings.includeSecretsInLogs(this)
         } catch (_: Exception) {

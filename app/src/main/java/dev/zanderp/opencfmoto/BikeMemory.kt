@@ -115,8 +115,18 @@ object BikeMemory {
      * never connected this bike. Lets the connect path skip the transport that doesn't work on this
      * phone instead of burning its timeout every time (see [setWinningTransport]).
      */
-    fun winningTransport(ctx: Context, ssid: String): String? =
-        if (ssid.isBlank()) null else prefs(ctx).getString("$KEY_TRANSPORT_PREFIX$ssid", null)
+    fun winningTransport(ctx: Context, ssid: String): String? {
+        if (ssid.isBlank()) return null
+        val p = prefs(ctx)
+        // RidePasca 0.6.5: forget an "AP" learnt from a one-off Wi-Fi Direct failure (see below), once.
+        if (!p.getBoolean(KEY_TRANSPORT_RESET, false)) {
+            val e = p.edit()
+            p.all.keys.filter { it.startsWith(KEY_TRANSPORT_PREFIX) && p.getString(it, null) == "AP" }.forEach { e.remove(it) }
+            e.putBoolean(KEY_TRANSPORT_RESET, true).apply()
+        }
+        return p.getString("$KEY_TRANSPORT_PREFIX$ssid", null)
+    }
+    private const val KEY_TRANSPORT_RESET = "transport_reset_065"
 
     /**
      * Remember which transport just got Wi-Fi up for this bike. Some dashes advertise Wi-Fi Direct
@@ -125,6 +135,14 @@ object BikeMemory {
      */
     fun setWinningTransport(ctx: Context, ssid: String, transport: String) {
         if (ssid.isBlank()) return
+        // RidePasca 0.6.5 (24 Dec): Wi-Fi Direct failed once on the Voge, the hotspot join worked, and from
+        // then on every connect skipped Wi-Fi Direct — but on the hotspot the phone's Wi-Fi is taken by the
+        // bike, so the dash cam can't join (no cameras). Once Wi-Fi Direct has worked for a bike, a single
+        // hotspot fallback doesn't replace it: next time Wi-Fi Direct is tried first again.
+        if (transport == "AP" && winningTransport(ctx, ssid) == "P2P") {
+            LogBus.log("→ transport memory: keeping Wi‑Fi Direct for '$ssid' (it worked before; hotspot was only a fallback)")
+            return
+        }
         prefs(ctx).edit().putString("$KEY_TRANSPORT_PREFIX$ssid", transport).apply()
     }
 

@@ -24,6 +24,7 @@ object ConnectSound {
     private const val KEY_ON = "on"
     private const val RATE = 44_100
     private const val LOST_GRACE_MS = 4_000L
+    private const val LEAD_MS = 800
 
     @Volatile private var app: Context? = null
     private val main = Handler(Looper.getMainLooper())
@@ -88,9 +89,13 @@ object ConnectSound {
         val segs = if (up) style.up else style.down
         Thread {
             try {
-                val total = segs.sumOf { RATE * (it.ms + it.gapMs) / 1000 }
+                // RidePasca 0.6.5 (24 Dec): Bluetooth earbuds wake their audio link only once sound starts and
+                // swallow the first ~0.5 s — the whole chime was lost (Maps' voice, longer, still got through).
+                // A short lead of silence wakes the link first, then the chime plays.
+                val lead = RATE * LEAD_MS / 1000
+                val total = lead + segs.sumOf { RATE * (it.ms + it.gapMs) / 1000 }
                 val pcm = ShortArray(total)
-                var i = 0
+                var i = lead
                 for (sg in segs) {
                     val per = RATE * sg.ms / 1000
                     var phase = 0.0
@@ -116,6 +121,7 @@ object ConnectSound {
                     .build()
                 track.write(pcm, 0, pcm.size)
                 track.play()
+                LogBus.log("[SOUND] ${if (up) "connected" else "link lost"} chime (${style.name.lowercase()})")
                 Thread.sleep(total * 1000L / RATE + 150)
                 track.release()
             } catch (e: Exception) {

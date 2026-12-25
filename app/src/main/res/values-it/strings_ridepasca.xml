@@ -12,4 +12,9 @@
     <string name="dvr_clips_http_error">Il DVR è collegato ma non ha dato l\'elenco dei filmati. Riprova tra qualche secondo; se continua, manda i log da Aiuto e info.</string>
     <string name="rp_tile_pad">Pad</string>
     <string name="rp_tile_pad_sub">Comanda Android Auto dal telefono, senza telecomando</string>
+    <string name="rp_cam_title">Telecamere</string>
+    <string name="rp_cam_off">Disattivate: RidePasca non si collega alla dashcam</string>
+    <string name="rp_cam_idle">Attive: si collegano quando la moto è collegata</string>
+    <string name="rp_cam_searching">Non collegate: tocca qui per cercare la dashcam</string>
+    <string name="rp_cam_connected">Collegate ✓</string>
 </resources>

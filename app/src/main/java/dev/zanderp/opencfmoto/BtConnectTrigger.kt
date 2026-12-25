@@ -61,9 +61,25 @@ class BtConnectTrigger : BroadcastReceiver() {
         } else if (AndroidAutoService.isRunning) {
             // v2: within 20 min of switching off, the service is still up and parked — it used to
             // swallow the trigger here. The dash's Bluetooth means the bike is on: resume now.
-            if (AndroidAutoService.isParked) {
-                LogBus.log("→ BT trigger: $mac connected — bike back, resuming the parked session")
-                AndroidAutoService.requestResume()
+            // RidePasca 0.6.5: the Voge's Wi-Fi Direct group is gone after the bike was switched off, and
+            // the prober only knocks on the old address. The dash's Bluetooth coming back means the bike
+            // is on again: do what "Stop + Connect" does (fresh Wi-Fi Direct join), a few seconds later
+            // so the dash's Wi-Fi is up too.
+            val phase = ConnectionState.phase
+            // 0.6.5: ERROR too — a drop can end there ("phone Wi-Fi off" for a moment while the group dies).
+            if (AndroidAutoService.isParked || phase == Phase.RECONNECTING || phase == Phase.WAITING_FOR_BIKE || phase == Phase.ERROR) {
+                if (bikeBackPending) { LogBus.log("[BT-TRIG] bike back already scheduled"); return }
+                bikeBackPending = true
+                LogBus.log("→ BT trigger: $mac connected — bike back while the link is down (phase $phase): Stop + Connect in ${BIKE_BACK_DELAY_MS / 1000} s")
+                val app = context.applicationContext
+                Handler(Looper.getMainLooper()).postDelayed({
+                    bikeBackPending = false
+                    val now = ConnectionState.phase
+                    if (now == Phase.STREAMING) { LogBus.log("[BT-TRIG] link came back by itself — nothing to do"); return@postDelayed }
+                    // Android Auto still alive in the phone: only the Wi-Fi Direct group is gone. Re-join
+                    // it from here (works with the screen off / phone in a pocket); full restart if that fails.
+                    if (!BikeLink.p2pRejoin(app) { fullBikeBack(app) }) fullBikeBack(app)
+                }, BIKE_BACK_DELAY_MS)
             } else LogBus.log("[BT-TRIG] session already running — nothing to do")
             return
         }
@@ -82,7 +98,14 @@ class BtConnectTrigger : BroadcastReceiver() {
                 val pending = goAsync()
                 launchConnect(context.applicationContext, "BT trigger") { pending.finish() }
             }
-            else -> {
+            // RidePasca 0.6.5 (24 Dec): a Wi-Fi Direct dash (the Voge) — its Bluetooth only runs with the bike
+            // on, and Wi-Fi Direct finds the dash by itself (no scan needed). Waiting for a scan here took up
+            // to 9 minutes with the phone on the dash cam Wi-Fi; joining its hotspot instead loses the cameras.
+            else -> if (saved.ssid.startsWith("DIRECT-", ignoreCase = true) && saved.supportsP2p) {
+                LogBus.log("→ BT trigger: $mac connected — Wi-Fi Direct bike, starting Connect (no scan needed)")
+                val pending = goAsync()
+                launchConnect(context.applicationContext, "BT trigger (Wi-Fi Direct)") { pending.finish() }
+            } else {
                 LogBus.log("→ BT trigger: $mac connected — bike Wi-Fi not seen yet, watching for it")
                 if (!BikeWatchService.start(context, BikeWatchService.Mode.SHORT)) {
                     val pending = goAsync()
@@ -137,6 +160,8 @@ class BtConnectTrigger : BroadcastReceiver() {
         val qr = BikeMemory.lastQr(ctx) ?: return false
         val n = name?.trim().orEmpty()
         if (n.isNotEmpty() && qr.ssid.isNotBlank() && n.equals(qr.ssid.trim(), ignoreCase = true)) return true
+        // Voge: the dash's Bluetooth is "VOGE-009936", its Wi-Fi Direct group "DIRECT-VOGE-009936".
+        if (n.length >= 6 && qr.ssid.trim().removePrefix("DIRECT-").equals(n, ignoreCase = true)) return true
         val tail = qr.mac?.uppercase()?.replace(":", "")?.takeLast(10) ?: return false
         if (tail.length == 10 && mac.uppercase().replace(":", "").endsWith(tail)) return true
         return n.length >= 6 && DashClock.nameLooksLikeDash(n) && n.uppercase().endsWith(tail.takeLast(6))
@@ -157,11 +182,25 @@ class BtConnectTrigger : BroadcastReceiver() {
          * for a moment, because Android 15+ only lets an overlay holder start an activity from the
          * background while one of its overlay windows is visible.
          */
-        fun launchConnect(ctx: Context, reason: String, done: () -> Unit = {}) {
+        private const val BIKE_BACK_DELAY_MS = 6_000L
+        @Volatile private var bikeBackPending = false
+
+        /** "Stop + Connect": in place when the app is on screen, else open it (overlay) or notify. */
+        internal fun fullBikeBack(app: Context) {
+            val ph = ConnectionState.phase
+            if (ph == Phase.STREAMING || ph == Phase.STOPPED || ph == Phase.IDLE) return
+            val inApp = MainActivity.bikeBackHandler
+            if (inApp != null) {
+                LogBus.log("→ BT trigger (bike back): app on screen — Stop + Connect here")
+                inApp()
+            } else launchConnect(app, "BT trigger (bike back)", MainActivity.EXTRA_BIKE_BACK)
+        }
+
+        fun launchConnect(ctx: Context, reason: String, extra: String = MainActivity.EXTRA_BT_TRIGGER, done: () -> Unit = {}) {
             val app = ctx.applicationContext
             val launch = Intent(app, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                putExtra(MainActivity.EXTRA_BT_TRIGGER, true)
+                putExtra(extra, true)
             }
             BtConnectTrigger().notifyTapToConnect(app, launch)
             if (!Settings.canDrawOverlays(app)) {

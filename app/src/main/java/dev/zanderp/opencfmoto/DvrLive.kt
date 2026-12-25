@@ -31,6 +31,7 @@ object DvrLive {
     const val DEFAULT_HOST = "192.72.1.1"
     private const val PREFS = "dvr_cam"
     private const val KEY_HOST = "host"
+    private const val KEY_REAR_MIRROR = "rear_mirror"
     private const val RETRY_MS = 3_000L
 
     /** Camera on the dash, or null when Android Auto (or the dashboard) is shown. */
@@ -61,6 +62,7 @@ object DvrLive {
     /** Show [which] camera on the dash. False if Android Auto isn't on the dash. */
     @Synchronized
     fun show(ctx: Context, which: Cam): Boolean {
+        if (!DvrWifi.enabled(ctx)) { log("[CAM] cameras are switched off on the Home"); return false }
         if (!available()) {
             log("[CAM] camera needs Android Auto on the dash (phase ${ConnectionState.phase})")
             return false
@@ -103,6 +105,17 @@ object DvrLive {
     private fun setLabel(ctx: Context, pipe: VideoPipeline, which: Cam) {
         val name = ctx.getString(if (which == Cam.FRONT) R.string.dvr_cam_label_front else R.string.dvr_cam_label_rear)
         pipe.setCameraLabel(name, ctx.getString(R.string.dvr_cam_label_connecting, name))
+        pipe.setCameraMirror(which == Cam.REAR && rearMirror(ctx))
+    }
+
+    /** RidePasca: the rear camera shown like a mirror (left = left). On unless switched off in the menu. */
+    fun rearMirror(ctx: Context): Boolean =
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_REAR_MIRROR, true)
+
+    fun setRearMirror(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_REAR_MIRROR, on).apply()
+        log("[CAM] rear camera as a mirror: $on")
+        AaVideoBridge.pipeline?.let { if (cam == Cam.REAR) it.setCameraMirror(on) }
     }
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
@@ -200,7 +213,7 @@ object DvrLive {
             val lp = cm.getLinkProperties(n) ?: continue
             for (la in lp.linkAddresses) {
                 val a = la.address as? Inet4Address ?: continue
-                if (sameSubnet(a, target, la.prefixLength)) return n
+                if (sameSubnet(a, target, la.prefixLength)) { if (host == DEFAULT_HOST) DvrWifi.learnFrom(ctx, n); return n }
             }
         }
         log("[CAM] no Wi-Fi network on the DVR's subnet ($host) — is the phone on the DVR Wi-Fi? Trying the default network")

@@ -14,9 +14,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  */
 object DvrMenu {
     fun show(a: Activity, done: () -> Unit = {}) {
+        val mirror = DvrLive.rearMirror(a)
         val items = arrayListOf(
             a.getString(R.string.dvr_cam_front), a.getString(R.string.dvr_cam_rear),
             a.getString(R.string.dvr_cam_off), a.getString(R.string.dvr_cam_clips),
+            a.getString(if (mirror) R.string.dvr_cam_rear_mirror_on else R.string.dvr_cam_rear_mirror_off),
+            a.getString(R.string.dvr_wifi_item, DvrWifi.ssid(a) ?: a.getString(R.string.dvr_wifi_unset)),
         )
         if (BuildConfig.DEBUG) items += a.getString(R.string.dvr_cam_host, DvrLive.host(a))
         MaterialAlertDialogBuilder(a)
@@ -28,9 +31,35 @@ object DvrMenu {
                         else Toast.makeText(a, R.string.dvr_cam_keys_hint, Toast.LENGTH_LONG).show()
                     2 -> { DvrLive.stop(); DvrPlayback.stop() }
                     3 -> a.startActivity(Intent(a, DvrClipsActivity::class.java))
-                    4 -> askHost(a)
+                    4 -> {
+                        DvrLive.setRearMirror(a, !mirror)
+                        Toast.makeText(a, if (!mirror) R.string.dvr_cam_rear_mirror_on_toast else R.string.dvr_cam_rear_mirror_off_toast, Toast.LENGTH_SHORT).show()
+                    }
+                    5 -> askWifi(a)
+                    6 -> askHost(a)
                 }
                 done()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** The dash cam's Wi-Fi name and password, so the app can hold that network itself ([DvrWifi]). */
+    private fun askWifi(a: Activity) {
+        val pad = (20 * a.resources.displayMetrics.density).toInt()
+        val name = EditText(a).apply { hint = a.getString(R.string.dvr_wifi_name_hint); setSingleLine(); setText(DvrWifi.ssid(a) ?: "") }
+        val pwd = EditText(a).apply { hint = a.getString(R.string.dvr_wifi_pwd_hint); setSingleLine(); setText(DvrWifi.pwd(a)) }
+        val box = android.widget.LinearLayout(a).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+            addView(name); addView(pwd)
+        }
+        MaterialAlertDialogBuilder(a)
+            .setTitle(R.string.dvr_wifi_title)
+            .setMessage(R.string.dvr_wifi_message)
+            .setView(box)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                DvrWifi.save(a, name.text.toString(), pwd.text.toString())
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
